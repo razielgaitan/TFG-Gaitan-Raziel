@@ -1,0 +1,17 @@
+export enum ElementoVehiculo {
+  CRIQUE = 'crique',
+  RUEDA_AUXILIO = 'rueda_auxilio',
+  LLAVE_RUEDA = 'llave_rueda',
+  MATAFUEGO = 'matafuego',
+  BALIZA = 'baliza',
+  RADIO = 'radio',
+  HERRAMIENTAS = 'herramientas',
+  ENCENDEDOR = 'encendedor',
+  ANTENA = 'antena',
+  PATENTES = 'patentes',
+  ESPEJOS_EXT = 'espejos_ext',
+  CUBRE_ALFOMBRAS = 'cubre_alfombras',
+  GNC = 'gnc',
+  PORTA_TABLA = 'porta_tabla',
+  CUBRE_ASIENTOS = 'cubre_asientos',
+}
