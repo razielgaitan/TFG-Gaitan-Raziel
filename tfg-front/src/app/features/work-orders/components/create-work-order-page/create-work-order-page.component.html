@@ -1,0 +1,626 @@
+<div class="flex flex-col gap-5">
+
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="page-title">Nueva Orden de Trabajo</h1>
+      <p class="page-subtitle">Completá los datos para registrar el ingreso del vehículo</p>
+    </div>
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <button (click)="goBack()" class="btn-back">
+        <i class="ti ti-arrow-left btn-icon"></i>
+        Volver
+      </button>
+      <button (click)="save()" [disabled]="isSaving() || !isFormValid()"
+        class="btn-primary"
+        [style.opacity]="isSaving() || !isFormValid() ? '0.5' : '1'"
+        [style.cursor]="isSaving() || !isFormValid() ? 'not-allowed' : 'pointer'">
+        @if (isSaving()) {
+          <mat-spinner diameter="16" color="accent" />
+        } @else {
+          <i class="ti ti-plus btn-icon"></i>
+        }
+        {{ isSaving() ? 'Creando...' : 'Crear orden' }}
+      </button>
+    </div>
+  </div>
+
+  @if (fromQuote()) {
+    <div class="quote-badge">
+      <i class="ti ti-file-description quote-badge__icon"></i>
+      <span class="quote-badge__text">Desde presupuesto</span>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center loading-container">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else {
+
+    @if (selectedVehicle(); as v) {
+      <div class="flex items-center gap-5 vehicle-selected">
+        <i class="ti ti-car flex-shrink-0 vehicle-selected__icon"></i>
+        <div class="flex-1">
+          <div class="vehicle-selected__plate">{{ v.patente }}</div>
+          <div class="vehicle-selected__model">{{ (v.marca + ' ' + v.modelo) | lowercase }}</div>
+          <div class="flex items-center gap-2 mt-1">
+            <i class="ti ti-user-circle vehicle-selected__client-icon"></i>
+            <span class="vehicle-selected__client">{{ (v.cliente?.nombre_completo ?? '') | lowercase }}</span>
+          </div>
+        </div>
+        <button type="button" (click)="selectedVehicle.set(null)"
+          class="border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-70 vehicle-selected__clear">
+          <i class="ti ti-x btn-icon"></i>
+        </button>
+      </div>
+    } @else {
+      <div class="bg-white vehicle-search-card">
+        <label class="field-label">
+          Vehículo <span class="field-label__required">*</span>
+        </label>
+        <div class="dropdown-wrap">
+          <div class="flex items-center gap-3 field-wrap">
+            <i class="ti ti-search flex-shrink-0 field-wrap__icon"></i>
+            <input type="text"
+              [value]="vehicleSearchTerm()"
+              (input)="onVehicleInput($event)"
+              (focus)="onVehicleFocus()"
+              (blur)="closeVehicleDropdownDelayed()"
+              placeholder="Buscá por patente, modelo o cliente..."
+              class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+          </div>
+          @if (showVehicleDropdown()) {
+            <div class="vehicle-dropdown">
+              <button type="button" (mousedown)="openNewVehicleDialog()"
+                class="vehicle-dropdown__new hover:bg-blue-50 transition-colors">
+                <i class="ti ti-plus vehicle-dropdown__new-icon"></i>
+                <span class="vehicle-dropdown__new-text">Registrar nuevo vehículo</span>
+              </button>
+              @for (v of filteredVehicles(); track v.id) {
+                <button type="button" (mousedown)="selectVehicle(v)"
+                  class="vehicle-dropdown__option w-full hover:bg-gray-50 transition-colors">
+                  <span class="vehicle-dropdown__option-plate">{{ v.patente }}</span>
+                  <span class="vehicle-dropdown__option-model">{{ (v.marca + ' ' + v.modelo) | lowercase }}</span>
+                  <span class="vehicle-dropdown__option-client">{{ (v.cliente?.nombre_completo ?? '') | lowercase }}</span>
+                </button>
+              }
+              @if (filteredVehicles().length === 0) {
+                <div class="dropdown-empty">Sin resultados</div>
+              }
+            </div>
+          }
+        </div>
+        @if (vehicleError()) {
+          <p class="field-error">
+            <i class="ti ti-alert-circle field-error__icon"></i>{{ vehicleError() }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="section-card">
+      <button type="button" (click)="toggleIngreso()" class="section-header">
+        <div class="section-header__left">
+          <i class="ti ti-door-enter section-header__icon"></i>
+          <span class="section-header__title">Datos de ingreso</span>
+        </div>
+        <i class="ti ti-chevron-down section-header__chevron"
+          [style.transform]="openIngreso() ? 'rotate(0deg)' : 'rotate(-90deg)'"></i>
+      </button>
+
+      @if (openIngreso()) {
+        <div class="section-body">
+          <div class="form-grid-2">
+
+            <div>
+              <label class="field-label">
+                Kilometraje <span class="field-label__optional">(opcional)</span>
+              </label>
+              <div class="field-wrap">
+                <i class="ti ti-gauge field-wrap__icon"></i>
+                <input type="number" min="0" placeholder="Ej: 45000"
+                  [value]="mileage() ?? ''"
+                  (input)="mileage.set(+$any($event.target).value || null)"
+                  class="field-input" />
+                <span class="field-wrap__unit">km</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">Nivel de combustible</label>
+              <div class="dropdown-wrap">
+                <button type="button" (click)="showFuelDropdown.set(!showFuelDropdown())" (blur)="closeFuelDropdownDelayed()"
+                  class="dropdown-trigger">
+                  <div class="dropdown-trigger__left">
+                    <i class="ti ti-gas-station dropdown-trigger__icon"></i>
+                    <span [style.color]="fuelLevel() !== null ? '#1e293b' : '#94a3b8'">
+                      {{ getFuelLabel() }}
+                    </span>
+                  </div>
+                  <i class="ti ti-chevron-down dropdown-trigger__chevron"
+                    [style.transform]="showFuelDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+                </button>
+                @if (showFuelDropdown()) {
+                  <div class="dropdown-list">
+                    @for (opt of fuelOptions; track opt.value) {
+                      <button type="button" (mousedown)="selectFuel(opt.value)"
+                        class="dropdown-item"
+                        [style.background]="fuelLevel() === opt.value ? '#eff6ff' : 'transparent'"
+                        [style.color]="fuelLevel() === opt.value ? '#2563eb' : '#374151'"
+                        onmouseover="if(!this.style.background.includes('239'))this.style.background='#f8fafc'"
+                        onmouseout="if(!this.style.background.includes('239'))this.style.background='transparent'">
+                        {{ opt.label }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label">
+              Ubicación del vehículo <span class="field-label__optional">(opcional)</span>
+            </label>
+            <div class="dropdown-wrap">
+              <button type="button" (click)="toggleLocationDropdown()" (blur)="closeLocationDropdownDelayed()"
+                class="dropdown-trigger"
+                [disabled]="locations().length === 0">
+                <div class="dropdown-trigger__left">
+                  <i class="ti ti-map-pin dropdown-trigger__icon"></i>
+                  <span [style.color]="selectedLocation() ? '#1e293b' : '#94a3b8'">
+                    {{ locations().length === 0
+                        ? 'Sin ubicaciones configuradas'
+                        : (selectedLocation() ? selectedLocation()!.nombre : 'Seleccionar ubicación...') }}
+                  </span>
+                </div>
+                <div class="dropdown-trigger__right">
+                  @if (selectedLocation()) {
+                    <button type="button" (mousedown)="selectLocation(null)" class="clear-btn">
+                      <i class="ti ti-x clear-btn__icon"></i>
+                    </button>
+                  }
+                  @if (locations().length > 0) {
+                    <i class="ti ti-chevron-down dropdown-trigger__chevron"
+                      [style.transform]="showLocationDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+                  }
+                </div>
+              </button>
+              @if (showLocationDropdown() && locations().length > 0) {
+                <div class="dropdown-list">
+                  @for (loc of locations(); track loc.id) {
+                    <button type="button" (mousedown)="selectLocation(loc)"
+                      class="dropdown-item"
+                      [style.background]="currentLocationId() === loc.id ? '#eff6ff' : 'transparent'"
+                      [style.color]="currentLocationId() === loc.id ? '#2563eb' : '#374151'"
+                      onmouseover="if(!this.style.background.includes('239'))this.style.background='#f8fafc'"
+                      onmouseout="if(!this.style.background.includes('239'))this.style.background='transparent'">
+                      <div class="dropdown-item__name">{{ loc.nombre }}</div>
+                      @if (loc.direccion) {
+                        <div class="dropdown-item__address">{{ loc.direccion }}</div>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="field-label">
+              Descripción <span class="field-label__optional">(opcional)</span>
+            </label>
+            <div class="field-wrap field-wrap--textarea">
+              <i class="ti ti-notes field-wrap__icon field-wrap__icon--top"></i>
+              <textarea rows="3" placeholder="Observaciones generales sobre el trabajo o el vehículo..."
+                [value]="descripcion()"
+                (input)="descripcion.set($any($event.target).value)"
+                class="field-textarea"></textarea>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="custom-checkbox">
+              <div (click)="tarjetaVerde.set(!tarjetaVerde())"
+                class="custom-checkbox__box"
+                [style.borderColor]="tarjetaVerde() ? '#2563eb' : '#e2e8f0'"
+                [style.background]="tarjetaVerde() ? '#2563eb' : '#f8fafc'">
+                @if (tarjetaVerde()) {
+                  <i class="ti ti-check custom-checkbox__check"></i>
+                }
+              </div>
+              <span class="custom-checkbox__label">Tarjeta verde presente</span>
+            </label>
+            <label class="custom-checkbox">
+              <div (click)="vehiculoLavado.set(!vehiculoLavado())"
+                class="custom-checkbox__box"
+                [style.borderColor]="vehiculoLavado() ? '#2563eb' : '#e2e8f0'"
+                [style.background]="vehiculoLavado() ? '#2563eb' : '#f8fafc'">
+                @if (vehiculoLavado()) {
+                  <i class="ti ti-check custom-checkbox__check"></i>
+                }
+              </div>
+              <span class="custom-checkbox__label">Vehículo lavado</span>
+            </label>
+          </div>
+
+          <div class="items-section">
+            <div class="items-section__header">
+              <i class="ti ti-car items-section__icon"></i>
+              <span class="items-section__title">Elementos del vehículo</span>
+              <span class="items-section__optional">(opcional)</span>
+            </div>
+            <div class="items-grid-3">
+              @for (item of vehicleItemsList; track item.value) {
+                <label (click)="toggleVehicleItem(item.value)"
+                  class="item-label"
+                  [style.borderColor]="isVehicleItemSelected(item.value) ? '#2563eb' : '#e2e8f0'"
+                  [style.background]="isVehicleItemSelected(item.value) ? '#eff6ff' : '#f8fafc'">
+                  <div class="item-checkbox"
+                    [style.borderColor]="isVehicleItemSelected(item.value) ? '#2563eb' : '#cbd5e1'"
+                    [style.background]="isVehicleItemSelected(item.value) ? '#2563eb' : 'transparent'">
+                    @if (isVehicleItemSelected(item.value)) {
+                      <i class="ti ti-check item-checkbox__check"></i>
+                    }
+                  </div>
+                  <span class="item-label__text">{{ item.label }}</span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="items-section">
+            <div class="items-section__header">
+              <i class="ti ti-backpack items-section__icon"></i>
+              <span class="items-section__title">Elementos personales</span>
+              <span class="items-section__optional">(opcional)</span>
+            </div>
+            <div class="items-grid-3">
+              @for (item of personalItemsList; track item.value) {
+                <label (click)="togglePersonalItem(item.value)"
+                  class="item-label"
+                  [style.borderColor]="isPersonalItemSelected(item.value) ? '#7c3aed' : '#e2e8f0'"
+                  [style.background]="isPersonalItemSelected(item.value) ? '#f5f3ff' : '#f8fafc'">
+                  <div class="item-checkbox"
+                    [style.borderColor]="isPersonalItemSelected(item.value) ? '#7c3aed' : '#cbd5e1'"
+                    [style.background]="isPersonalItemSelected(item.value) ? '#7c3aed' : 'transparent'">
+                    @if (isPersonalItemSelected(item.value)) {
+                      <i class="ti ti-check item-checkbox__check"></i>
+                    }
+                  </div>
+                  <span class="item-label__text">{{ item.label }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="section-card">
+      <button type="button" (click)="toggleOperativo()" class="section-header">
+        <div class="section-header__left">
+          <i class="ti ti-settings section-header__icon"></i>
+          <span class="section-header__title">Datos operativos</span>
+        </div>
+        <i class="ti ti-chevron-down section-header__chevron"
+          [style.transform]="openOperativo() ? 'rotate(0deg)' : 'rotate(-90deg)'"></i>
+      </button>
+
+      @if (openOperativo()) {
+        <div class="section-body">
+          <div class="form-grid-2">
+
+            <div>
+              <label class="field-label">
+                Fecha estimada de entrega <span class="field-label__optional">(opcional)</span>
+              </label>
+              <div class="field-wrap">
+                <i class="ti ti-calendar-check field-wrap__icon"></i>
+                <input type="date"
+                  [value]="estimatedDeliveryDate()"
+                  (input)="estimatedDeliveryDate.set($any($event.target).value)"
+                  class="field-input" />
+              </div>
+              <div class="date-chips">
+                @for (days of [3, 7, 14, 30]; track days) {
+                  <button type="button" (click)="setDeliveryDate(days)" class="date-chip">
+                    +{{ days }}d
+                  </button>
+                }
+              </div>
+              @if (dateError()) {
+                <p class="field-error">
+                  <i class="ti ti-alert-circle field-error__icon"></i>{{ dateError() }}
+                </p>
+              }
+            </div>
+
+            <div>
+              <label class="field-label">Prioridad</label>
+              <div class="dropdown-wrap">
+                <button type="button" (click)="togglePriorityDropdown()" (blur)="closePriorityDropdownDelayed()"
+                  class="dropdown-trigger">
+                  <div class="dropdown-trigger__left">
+                    <i class="ti ti-flag dropdown-trigger__icon"></i>
+                    <span>{{ getPriorityLabel(priority()) }}</span>
+                  </div>
+                  <i class="ti ti-chevron-down dropdown-trigger__chevron"
+                    [style.transform]="showPriorityDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+                </button>
+                @if (showPriorityDropdown()) {
+                  <div class="dropdown-list">
+                    @for (p of priorities; track p.value) {
+                      <button type="button" (mousedown)="selectPriority(p.value)"
+                        class="dropdown-item"
+                        style="display:flex;align-items:center;gap:8px;"
+                        [style.color]="priority() === p.value ? '#2563eb' : '#374151'"
+                        [style.background]="priority() === p.value ? '#eff6ff' : 'transparent'"
+                        onmouseover="if(this.style.background!=='rgb(239,246,255)')this.style.background='#f8fafc'"
+                        onmouseout="if(this.style.background!=='rgb(239,246,255)')this.style.background='transparent'">
+                        @if (priority() === p.value) {
+                          <i class="ti ti-check" style="font-size:14px;color:#2563eb;flex-shrink:0;"></i>
+                        } @else {
+                          <span style="width:14px;display:inline-block;"></span>
+                        }
+                        {{ p.label }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="col-full">
+              <label class="field-label">
+                Recibido por <span class="field-label__required">*</span>
+              </label>
+              <div class="dropdown-wrap">
+                <button type="button" (click)="toggleReceiverDropdown()" (blur)="closeReceiverDropdownDelayed()"
+                  class="dropdown-trigger">
+                  <div class="dropdown-trigger__left">
+                    <i class="ti ti-user-check dropdown-trigger__icon"></i>
+                    <span [style.color]="selectedReceiver() ? '#1e293b' : '#94a3b8'">
+                      {{ selectedReceiver() ? receiverLabel(selectedReceiver()!) : 'Seleccionar responsable...' }}
+                    </span>
+                  </div>
+                  <i class="ti ti-chevron-down dropdown-trigger__chevron"
+                    [style.transform]="showReceiverDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+                </button>
+                @if (showReceiverDropdown()) {
+                  <div class="dropdown-list dropdown-list--scrollable">
+                    @for (r of eligibleReceivers(); track r.id) {
+                      <button type="button" (mousedown)="selectReceiver(r)"
+                        class="dropdown-item"
+                        [style.color]="receivedById() === r.id ? '#2563eb' : '#374151'"
+                        [style.background]="receivedById() === r.id ? '#eff6ff' : 'transparent'"
+                        onmouseover="if(this.style.background!=='rgb(239,246,255)')this.style.background='#f8fafc'"
+                        onmouseout="if(this.style.background!=='rgb(239,246,255)')this.style.background='transparent'">
+                        {{ receiverLabel(r) }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              @if (receiverError()) {
+                <p class="field-error">
+                  <i class="ti ti-alert-circle field-error__icon"></i>{{ receiverError() }}
+                </p>
+              }
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="section-card">
+      <button type="button" (click)="toggleSeguro()" class="section-header">
+        <div class="section-header__left">
+          <i class="ti ti-shield-check section-header__icon"></i>
+          <span class="section-header__title">Datos de seguro</span>
+        </div>
+        <i class="ti ti-chevron-down section-header__chevron"
+          [style.transform]="openSeguro() ? 'rotate(0deg)' : 'rotate(-90deg)'"></i>
+      </button>
+
+      @if (openSeguro()) {
+        <div class="section-body">
+
+          <div class="mt-5">
+            <label class="toggle-label">
+              <div (click)="toggleInsuranceClaim()"
+                class="toggle"
+                [style.background]="isInsuranceClaim() ? '#2563eb' : '#e2e8f0'">
+                <div class="toggle__thumb"
+                  [style.left]="isInsuranceClaim() ? '23px' : '3px'"></div>
+              </div>
+              <span class="toggle__text">Es siniestro de seguro</span>
+            </label>
+          </div>
+
+          @if (isInsuranceClaim()) {
+            <div class="form-grid-2">
+
+              <div>
+                <label class="field-label">
+                  Compañía aseguradora <span class="field-label__optional">(opcional)</span>
+                </label>
+                <div class="dropdown-wrap">
+                  <div class="field-wrap">
+                    <i class="ti ti-building field-wrap__icon"></i>
+                    <input #insuranceInput type="text"
+                      placeholder="Buscar compañía..."
+                      [value]="insuranceCompany()"
+                      (focus)="onInsuranceFocus()"
+                      (input)="onInsuranceInput($event)"
+                      (blur)="closeInsuranceDropdownDelayed()"
+                      (keydown)="onInsuranceKeydown($event, insuranceInput)"
+                      class="field-input" />
+                    @if (insuranceCompany()) {
+                      <button type="button" (mousedown)="selectInsurance('');insuranceCompany.set('')"
+                        class="clear-btn">
+                        <i class="ti ti-x clear-btn__icon"></i>
+                      </button>
+                    }
+                  </div>
+                  @if (showInsuranceDropdown()) {
+                    <div id="wo-insurance-opts" class="dropdown-list dropdown-list--scrollable">
+                      @for (c of filteredInsurance(); track c; let i = $index) {
+                        <button type="button" (mousedown)="selectInsurance(c)"
+                          class="dropdown-item"
+                          [style.background]="insuranceHighlightedIndex() === i ? '#eff6ff' : (insuranceCompany() === c ? '#eff6ff' : 'transparent')"
+                          [style.color]="insuranceCompany() === c ? '#2563eb' : '#374151'">
+                          {{ c }}
+                        </button>
+                      }
+                      @if (!filteredInsurance().length) {
+                        <div class="dropdown-empty">Sin resultados</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">
+                  Número de siniestro <span class="field-label__optional">(opcional)</span>
+                </label>
+                <div class="field-wrap">
+                  <i class="ti ti-hash field-wrap__icon"></i>
+                  <input type="text" placeholder="Nro. de siniestro"
+                    [value]="claimNumber()"
+                    (input)="claimNumber.set($any($event.target).value)"
+                    class="field-input" />
+                </div>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+
+    <app-labor-matrix
+      [sections]="vehicleSections()"
+      [taskTypes]="taskTypes()"
+      [initialCells]="_initialMarkedCells()"
+      [readOnly]="!!fromQuote()" />
+
+    <div class="section-card">
+      <button type="button" (click)="toggleParts()" class="section-header">
+        <div class="section-header__left">
+          <i class="ti ti-package section-header__icon"
+            [style.color]="fromQuote() ? '#94a3b8' : '#2563eb'"></i>
+          <span class="section-header__title">Repuestos</span>
+          @if (fromQuote()) {
+            <span class="badge badge--gray">
+              <i class="ti ti-lock" style="font-size:11px;"></i> Gestionados desde el presupuesto
+            </span>
+          } @else if (partsCount() > 0) {
+            <span class="badge badge--blue">{{ partsCount() }} ítems</span>
+          }
+        </div>
+        @if (!fromQuote()) {
+          <i class="ti ti-chevron-down section-header__chevron"
+            [style.transform]="openParts() ? 'rotate(0deg)' : 'rotate(-90deg)'"></i>
+        }
+      </button>
+
+      @if (openParts()) {
+        <div class="parts-body">
+
+          <div class="parts-header-grid">
+            <span class="parts-col-header">DESCRIPCIÓN</span>
+            <span class="parts-col-header">MARCA</span>
+            <span class="parts-col-header">CATEGORÍA</span>
+            <span class="parts-col-header parts-col-header--center">CANT.</span>
+            <span class="parts-col-header parts-col-header--right">P. UNITARIO</span>
+            <span></span>
+          </div>
+
+          <div class="parts-rows">
+            @for (part of parts(); track $index; let i = $index) {
+              @if (fromQuote()) {
+                <div class="parts-row-grid parts-row-grid--readonly">
+                  <div class="part-readonly part-readonly--overflow">{{ part.name || '—' }}</div>
+                  <div class="part-readonly">{{ part.brand || '—' }}</div>
+                  <div class="part-readonly part-readonly--sm">{{ part.categoria ? getCategoryLabel(part.categoria) : '—' }}</div>
+                  <div class="part-readonly part-readonly--center">{{ part.quantity }}</div>
+                  <div class="part-readonly part-readonly--right">{{ formatCurrency(part.unitPrice) }}</div>
+                </div>
+              } @else {
+                <div class="parts-row-grid">
+                  <input type="text" placeholder="Ej: Paragolpe delantero"
+                    [value]="part.name"
+                    (input)="updatePartField(i, 'name', $any($event.target).value)"
+                    class="part-input">
+                  <input type="text" placeholder="Ej: Ford original"
+                    [value]="part.brand"
+                    (input)="updatePartField(i, 'brand', $any($event.target).value)"
+                    class="part-input">
+                  <div class="part-category-wrap">
+                    <button type="button" (click)="toggleCategoryDropdown(i)" class="part-category-btn">
+                      <span class="part-category-btn__text"
+                        [style.color]="part.categoria ? '#1e293b' : '#94a3b8'">
+                        {{ part.categoria ? getCategoryLabel(part.categoria) : 'Categoría' }}
+                      </span>
+                      <i class="ti ti-chevron-down part-category-btn__chevron"></i>
+                    </button>
+                    @if (openCategoryDropdownIndex() === i) {
+                      <div class="part-category-list">
+                        <button type="button" (click)="updatePartField(i, 'categoria', ''); openCategoryDropdownIndex.set(null)"
+                          class="part-category-item"
+                          [style.background]="!part.categoria ? '#f8fafc' : 'transparent'">
+                          Sin categoría
+                        </button>
+                        @for (cat of partCategories; track cat.value) {
+                          <button type="button" (click)="updatePartField(i, 'categoria', cat.value); openCategoryDropdownIndex.set(null)"
+                            class="part-category-item"
+                            [style.background]="part.categoria === cat.value ? '#eff6ff' : 'transparent'"
+                            [style.color]="part.categoria === cat.value ? '#2563eb' : '#1e293b'">
+                            {{ cat.label }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <input type="number" min="1" step="1" placeholder="1"
+                    [value]="part.quantity"
+                    (input)="updatePartField(i, 'quantity', +$any($event.target).value || 1)"
+                    class="part-input part-input--center">
+                  <input #priceInput type="number" min="0" placeholder="0"
+                    [value]="part.unitPrice || ''"
+                    (focus)="clearPartPriceIfZero(i, priceInput)"
+                    (blur)="restorePartPriceIfEmpty(i, priceInput)"
+                    (input)="updatePartField(i, 'unitPrice', +$any($event.target).value || 0)"
+                    class="part-input part-input--right">
+                  <button type="button" (click)="removePart(i)" class="part-remove-btn">
+                    <i class="ti ti-x"></i>
+                  </button>
+                </div>
+              }
+            }
+          </div>
+
+          @if (parts().length > 0) {
+            <div class="parts-total">
+              <span class="parts-total__label">Total estimado de repuestos:</span>
+              <span class="parts-total__value">{{ formatCurrency(partsTotal()) }}</span>
+            </div>
+          }
+
+          @if (!fromQuote()) {
+            <button type="button" (click)="addPart()" class="add-part-btn">
+              <i class="ti ti-plus add-part-btn__icon"></i>
+              Agregar repuesto
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+  }
+</div>

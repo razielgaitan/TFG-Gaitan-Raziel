@@ -1,0 +1,193 @@
+<div class="flex flex-col gap-5">
+
+  <div>
+    <h1 class="page-title">Inicio</h1>
+    <p class="page-subtitle">Resumen del estado operativo del taller</p>
+  </div>
+
+  <div class="flex flex-col gap-5">
+
+    @if (isLoading()) {
+      <div class="loading-center">
+        <div class="spinner"></div>
+      </div>
+    }
+
+    @if (hasError()) {
+      <div class="error-banner">
+        <i class="ti ti-alert-circle"></i>
+        No se pudo cargar el resumen. Intentá de nuevo más tarde.
+      </div>
+    }
+
+    @if (resumen(); as data) {
+      <div class="kpi-grid">
+
+        <div class="card">
+          <div class="kpi-body">
+            <div class="kpi-icon-wrap kpi-icon-wrap--blue">
+              <i class="ti ti-clipboard-list"></i>
+            </div>
+            <div>
+              <p class="kpi-label">Órdenes activas</p>
+              <p class="kpi-value">{{ data.ordenesActivas }}</p>
+              <p class="kpi-hint">
+                <i class="ti ti-info-circle"></i>
+                En ciclo ahora mismo
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-body">
+            <div class="kpi-icon-wrap kpi-icon-wrap--green">
+              <i class="ti ti-circle-check"></i>
+            </div>
+            <div>
+              <p class="kpi-label">Finalizadas este mes</p>
+              <p class="kpi-value">{{ ordenesEsteMes() }}</p>
+              @if (deltaType() === 'up') {
+                <p class="kpi-delta kpi-delta--up">
+                  <i class="ti ti-trending-up"></i>
+                  +{{ delta() }} respecto al mes anterior
+                </p>
+              } @else if (deltaType() === 'down') {
+                <p class="kpi-delta kpi-delta--down">
+                  <i class="ti ti-trending-down"></i>
+                  {{ delta() }} respecto al mes anterior
+                </p>
+              } @else if (deltaType() === 'equal') {
+                <p class="kpi-delta kpi-delta--equal">
+                  <i class="ti ti-minus"></i>
+                  Igual al mes anterior
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Órdenes activas por etapa</h2>
+          <p class="card-subtitle mb-5">Distribución actual en el tablero</p>
+          @if (data.ordenesActivasPorEtapa.length === 0) {
+            <p class="card-empty">Sin órdenes activas</p>
+          } @else {
+            <div class="flex flex-col gap-[14px]">
+              @for (etapa of data.ordenesActivasPorEtapa; track etapa.etapaId) {
+                <div>
+                  <div class="etapa-row">
+                    <div class="etapa-info">
+                      <div class="etapa-dot" [style.background-color]="etapa.etapaColor"></div>
+                      <span class="etapa-name">{{ etapa.etapaNombre }}</span>
+                    </div>
+                    <span class="etapa-count">{{ etapa.cantidad }}</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill"
+                         [style.width.%]="(etapa.cantidad / maxEtapaCantidad()) * 100"
+                         [style.background-color]="etapa.etapaColor"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Órdenes finalizadas por mes</h2>
+          <p class="card-subtitle mb-5">Últimos 6 meses</p>
+          @if (chartBars().length === 0) {
+            <p class="card-empty">Sin datos disponibles</p>
+          } @else {
+            <div class="chart-bars">
+              @for (bar of chartBars(); track bar.mes) {
+                <div class="chart-col">
+                  <span class="chart-val">{{ bar.cantidad }}</span>
+                  <div class="chart-bar"
+                       [style.height.px]="bar.heightPx"
+                       [style.background-color]="bar.isCurrent ? '#2563eb' : '#bfdbfe'"></div>
+                </div>
+              }
+            </div>
+            <div class="chart-labels">
+              @for (bar of chartBars(); track bar.mes) {
+                <span class="chart-label">{{ bar.label }}</span>
+              }
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+
+    <div class="section-card">
+
+      <div class="section-head">
+        <div>
+          <h2 class="card-title">Métricas por operario</h2>
+          <p class="card-subtitle">Filtrado por fecha de revisión de tarea</p>
+        </div>
+        <div class="filter-row">
+          <div>
+            <label class="filter-label">Desde</label>
+            <input type="date" class="filter-input"
+                   [value]="desde()"
+                   (change)="desde.set($any($event.target).value)">
+          </div>
+          <div>
+            <label class="filter-label">Hasta</label>
+            <input type="date" class="filter-input"
+                   [value]="hasta()"
+                   (change)="hasta.set($any($event.target).value)">
+          </div>
+        </div>
+      </div>
+
+      @if (loadingOp()) {
+        <div class="op-loading">
+          <div class="spinner"></div>
+        </div>
+      } @else if (errorOp()) {
+        <div class="op-error">
+          <i class="ti ti-alert-circle"></i>
+          No se pudo cargar la información de operarios.
+        </div>
+      } @else if (operarios().length === 0) {
+        <p class="op-empty">Sin datos para el período seleccionado</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="op-table">
+            <thead>
+              <tr class="thead-row">
+                <th class="th th--left">Operario</th>
+                <th class="th">Aprobadas</th>
+                <th class="th">Rechazadas</th>
+                <th class="th">Total</th>
+                <th class="th th--last">% Aprobación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (op of operarios(); track op.operarioId) {
+                <tr class="op-row">
+                  <td class="td td--name">{{ op.operarioNombre }}</td>
+                  <td class="td td--approved">{{ op.tareasAprobadas }}</td>
+                  <td class="td td--rejected">{{ op.tareasRechazadas }}</td>
+                  <td class="td td--total">{{ op.total }}</td>
+                  <td class="td td--last">
+                    <span [class]="aprobacionClass(op.porcentajeAprobacion)">
+                      {{ op.porcentajeAprobacion | number:'1.1-1' }}%
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+    </div>
+
+  </div>
+
+</div>

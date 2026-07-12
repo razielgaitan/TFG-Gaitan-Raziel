@@ -1,0 +1,124 @@
+$font: 'Segoe UI', system-ui, sans-serif;
+
+.dialog-container {
+  background: white;
+  border-radius: 16px;
+  padding: 28px 32px;
+  width: 440px;
+  max-width: 100%;
+}
+
+.icon-wrap {
+  height: 64px;
+  width: 64px;
+  border-radius: 9999px;
+  background: #f0fdf4;
+
+  i { font-size: 28px; color: #16a34a; }
+}
+
+.dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 6px 0;
+  font-family: $font;
+}
+
+.dialog-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+  margin: 0 0 20px 0;
+  font-family: $font;
+}
+
+.vehicle-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+
+  .vehicle-icon-wrap {
+    height: 40px;
+    width: 40px;
+    border-radius: 9999px;
+    background: #dcfce7;
+    flex-shrink: 0;
+
+    i { font-size: 18px; color: #16a34a; }
+  }
+
+  .vehicle-plate {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    letter-spacing: 0.05em;
+    font-family: monospace;
+  }
+
+  .vehicle-model {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+}
+
+.field-wrap {
+  margin-bottom: 20px;
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+    font-family: $font;
+
+    .hint { color: #94a3b8; font-weight: 400; }
+  }
+
+  input {
+    height: 46px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 14px;
+    color: #1e293b;
+    background: #f8fafc;
+    font-family: $font;
+    -webkit-box-shadow: 0 0 0px 1000px #f8fafc inset !important;
+    -webkit-text-fill-color: #1e293b !important;
+  }
+}
+
+.footer {
+  display: flex;
+  gap: 12px;
+
+  button {
+    flex: 1;
+    height: 46px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: $font;
+
+    &.btn-cancel {
+      border: 1.5px solid #e2e8f0;
+      background: white;
+      color: #374151;
+    }
+
+    &.btn-confirm {
+      background: #16a34a;
+      color: white;
+      border: none;
+
+      i { font-size: 16px; }
+    }
+  }
+}

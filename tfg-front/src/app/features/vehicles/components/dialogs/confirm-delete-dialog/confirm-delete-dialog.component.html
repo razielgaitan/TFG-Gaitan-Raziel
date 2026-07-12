@@ -1,0 +1,36 @@
+<div class="modal-overlay fixed inset-0 z-[9999] flex items-center justify-center">
+  <div class="modal-box bg-white w-full">
+
+    <div class="modal-icon-wrap mx-auto flex items-center justify-center">
+      <i class="ti ti-trash modal-icon"></i>
+    </div>
+
+    <h3 class="modal-title">¿Eliminar vehículo?</h3>
+
+    <div class="modal-body">
+      <p class="modal-confirm-text">
+        Estás por eliminar <strong>{{ vehicle().patente }}</strong>
+        ({{ vehicle().marca }} {{ vehicle().modelo }}).
+      </p>
+      @if (error()) {
+        <p class="modal-error-text">{{ error() }}</p>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button (click)="cancel()" [disabled]="isDeleting()" class="btn-cancel">
+        Cancelar
+      </button>
+      <button (click)="execute()" [disabled]="isDeleting()" class="btn-confirm-delete">
+        @if (isDeleting()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Eliminando...
+        } @else {
+          <i class="ti ti-trash"></i>
+          Eliminar
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

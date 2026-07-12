@@ -1,0 +1,153 @@
+<div class="dialog-container">
+
+  <div class="dialog-header flex items-start justify-between">
+    <div>
+      <h2 class="dialog-title">
+        {{ isEditMode() ? 'Editar Empleado' : 'Nuevo Empleado' }}
+      </h2>
+      <p class="dialog-subtitle">
+        {{ isEditMode() ? 'Modificá los datos del empleado.' : 'Completá los datos del nuevo empleado.' }}
+      </p>
+    </div>
+    <button (click)="close()"
+      class="btn-close flex items-center justify-center border-0 bg-transparent cursor-pointer transition-colors hover:text-gray-600">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dialog-form flex flex-col">
+
+    <div class="field-group flex flex-col">
+      <label class="field-label">
+        Nombre completo <span class="required">*</span>
+      </label>
+      <div class="field-wrap flex items-center"
+        [style.borderColor]="form.get('fullName')?.invalid && form.get('fullName')?.touched ? '#ef4444' : '#e2e8f0'">
+        <i class="ti ti-user-circle field-icon flex-shrink-0"></i>
+        <input formControlName="fullName" type="text" placeholder="Carlos Rodríguez"
+          class="field-input flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent">
+      </div>
+      @if (form.get('fullName')?.invalid && form.get('fullName')?.touched) {
+        <span class="field-error">El nombre es obligatorio (mínimo 3 caracteres).</span>
+      }
+    </div>
+
+    <div class="field-group flex flex-col">
+      <label class="field-label">
+        Correo electrónico <span class="required">*</span>
+      </label>
+      <div class="field-wrap flex items-center"
+        [style.borderColor]="form.get('email')?.invalid && form.get('email')?.touched ? '#ef4444' : '#e2e8f0'">
+        <i class="ti ti-mail field-icon flex-shrink-0"></i>
+        <input formControlName="email" type="email" placeholder="carlos@ejemplo.com"
+          class="field-input flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent">
+      </div>
+      @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        <span class="field-error">Ingresá un correo electrónico válido.</span>
+      }
+    </div>
+
+    <div class="field-group flex flex-col">
+      <label class="field-label">
+        Nombre de usuario
+        @if (isEditMode()) {
+          <span class="optional"> (opcional)</span>
+        } @else {
+          <span class="required">*</span>
+        }
+      </label>
+      <div class="field-wrap flex items-center"
+        [style.borderColor]="form.get('username')?.invalid && form.get('username')?.touched ? '#ef4444' : '#e2e8f0'">
+        <i class="ti ti-at field-icon flex-shrink-0"></i>
+        <input formControlName="username" type="text" placeholder="juan.garcia"
+          class="field-input flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent">
+      </div>
+      @if (form.get('username')?.invalid && form.get('username')?.touched) {
+        <span class="field-error">Mínimo 3 caracteres.</span>
+      }
+    </div>
+
+    <div class="field-group flex flex-col">
+      <label class="field-label">
+        Rol <span class="required">*</span>
+      </label>
+      <div class="dropdown-wrapper">
+        <button type="button"
+          (click)="toggleRoleDropdown()"
+          (blur)="closeRoleDropdownDelayed()"
+          class="dropdown-trigger w-full flex items-center cursor-pointer transition-colors"
+          [style.borderColor]="showRoleDropdown() ? '#2563eb' : '#e2e8f0'">
+          <i class="ti ti-shield field-icon flex-shrink-0"></i>
+          <span class="dropdown-value flex-1">{{ roleLabelFor(selectedRole()) }}</span>
+          <i class="ti ti-chevron-down dropdown-chevron"
+            [style.transform]="showRoleDropdown() ? 'rotate(180deg)' : 'rotate(0)'"></i>
+        </button>
+        @if (showRoleDropdown()) {
+          <div class="dropdown-list">
+            @for (r of roles; track r.value) {
+              <button type="button"
+                (mousedown)="selectRole(r.value)"
+                class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                [style.color]="selectedRole() === r.value ? '#2563eb' : '#1e293b'"
+                [style.fontWeight]="selectedRole() === r.value ? '600' : '400'">
+                {{ r.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (!isEditMode()) {
+    <div class="field-group flex flex-col">
+      <label class="field-label">
+        {{ isEditMode() ? 'Nueva contraseña' : 'Contraseña' }}
+        @if (isEditMode()) {
+          <span class="optional"> (opcional)</span>
+        } @else {
+          <span class="required">*</span>
+        }
+      </label>
+      <div class="field-wrap flex items-center"
+        [style.borderColor]="form.get('password')?.invalid && form.get('password')?.touched ? '#ef4444' : '#e2e8f0'">
+        <i class="ti ti-lock field-icon flex-shrink-0"></i>
+        <input formControlName="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          [placeholder]="isEditMode() ? 'dejá vacío para no cambiarla' : 'Contraseña'"
+          class="field-input flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent">
+        <button type="button" (click)="togglePassword()"
+          class="btn-toggle-password flex items-center justify-center border-0 bg-transparent cursor-pointer transition-colors flex-shrink-0">
+          <i class="ti" [class]="showPassword() ? 'ti-eye' : 'ti-eye-off'"></i>
+        </button>
+      </div>
+      @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
+        <span class="field-error">La contraseña es obligatoria.</span>
+      }
+      @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
+        <span class="field-error">Mínimo 8 caracteres.</span>
+      }
+      @if (form.get('password')?.hasError('pattern') && form.get('password')?.touched) {
+        <span class="field-error">Debe contener mayúscula, minúscula y número.</span>
+      }
+    </div>
+    }
+
+    <div class="dialog-footer flex gap-3">
+      <button type="button" (click)="close()" [disabled]="isSubmitting()"
+        class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="submit" [disabled]="form.invalid || isSubmitting()"
+        class="btn-submit inline-flex items-center justify-center gap-2 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer">
+        @if (isSubmitting()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Guardando...
+        } @else {
+          <i class="ti ti-check"></i>
+          {{ isEditMode() ? 'Guardar cambios' : 'Crear empleado' }}
+        }
+      </button>
+    </div>
+
+  </form>
+</div>

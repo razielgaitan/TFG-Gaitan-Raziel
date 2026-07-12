@@ -1,0 +1,18 @@
+.dialog-container {
+  padding: 28px 32px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.dialog-header { margin-bottom: 24px; }
+
+.dialog-form { gap: 20px; }
+
+.btn-toggle-password {
+  color: #94a3b8;
+  padding: 0;
+  line-height: 1;
+
+  i { font-size: 17px; }
+}
+
+.dialog-footer { margin-top: 4px; }

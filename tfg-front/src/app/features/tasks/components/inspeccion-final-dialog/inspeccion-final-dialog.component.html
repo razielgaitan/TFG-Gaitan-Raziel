@@ -1,0 +1,118 @@
+<div class="dialog">
+
+  <div class="dialog-header">
+    <div>
+      <h2>Inspección final</h2>
+      <p>Revisá cada punto antes de cerrar la etapa.</p>
+    </div>
+    <button class="btn-close" (click)="close()" [disabled]="completing()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="field-block">
+    <p class="field-label">Etapa destino</p>
+    <div class="etapa-destino">
+      <span class="stage-dot" [style.background]="data.etapaDestino.color"></span>
+      <span class="etapa-nombre">{{ data.etapaDestino.nombre }}</span>
+      <span class="badge-ultima-etapa">Última etapa</span>
+    </div>
+  </div>
+
+  <div class="field-block field-block--puntos">
+
+    <div class="inspection-divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">
+        <i class="ti ti-clipboard-check"></i>
+        Puntos de inspección
+        @if (!loading()) {
+          · <span class="counter" [class.counter--resolved]="todoResuelto()">{{ resueltos() }} / {{ total() }}</span>
+        }
+      </span>
+      <div class="divider-line"></div>
+    </div>
+
+    @if (loading()) {
+      <div class="puntos-skeleton">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton-item"></div>
+        }
+      </div>
+    } @else if (puntos().length === 0) {
+      <div class="puntos-empty">
+        <i class="ti ti-clipboard-off"></i>
+        <p>No hay puntos de inspección configurados.</p>
+      </div>
+    } @else {
+      <div class="puntos-list">
+        @for (punto of puntos(); track punto.config_id) {
+          <div class="punto"
+               [class.punto--aprobado]="punto.resultado === 'APROBADO'"
+               [class.punto--rechazado]="punto.resultado === 'RECHAZADO'"
+               [class.punto--no-aplica]="punto.resultado === 'NO_APLICA'">
+
+            <div class="punto-header">
+              <div class="punto-meta">
+                <span class="punto-orden">{{ punto.orden }}</span>
+                <span class="punto-desc">{{ punto.descripcion }}</span>
+              </div>
+              @if (isSaving(punto.config_id)) {
+                <div class="punto-spinner"></div>
+              }
+            </div>
+
+            <div class="punto-actions">
+              <button class="btn-resultado"
+                      [class.btn-resultado--aprobado]="punto.resultado === 'APROBADO'"
+                      (click)="setResultado(punto, 'APROBADO')"
+                      [disabled]="isSaving(punto.config_id) || completing()">
+                <i class="ti ti-check"></i>
+                Aprobado
+              </button>
+              <button class="btn-resultado"
+                      [class.btn-resultado--rechazado]="punto.resultado === 'RECHAZADO'"
+                      (click)="setResultado(punto, 'RECHAZADO')"
+                      [disabled]="isSaving(punto.config_id) || completing()">
+                <i class="ti ti-x"></i>
+                Rechazado
+              </button>
+              <button class="btn-resultado"
+                      [class.btn-resultado--no-aplica]="punto.resultado === 'NO_APLICA'"
+                      (click)="setResultado(punto, 'NO_APLICA')"
+                      [disabled]="isSaving(punto.config_id) || completing()">
+                <i class="ti ti-minus"></i>
+                No aplica
+              </button>
+            </div>
+
+            @if (punto.resultado === 'RECHAZADO') {
+              <div class="punto-nota">
+                <textarea [value]="punto.notaLocal"
+                          (input)="punto.notaLocal = $any($event.target).value"
+                          (blur)="guardarNota(punto, $any($event.target).value)"
+                          placeholder="Nota sobre el rechazo (opcional)..."
+                          rows="2"></textarea>
+              </div>
+            }
+
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="dialog-footer">
+    <button class="btn-cancel" (click)="close()" [disabled]="completing()">Cancelar</button>
+    <button class="btn-submit" (click)="completar()" [disabled]="!todoResuelto() || loading() || completing()">
+      @if (completing()) {
+        <div class="spinner"></div>
+        Completando...
+      } @else {
+        <i class="ti ti-circle-check"></i>
+        Completar inspección
+      }
+    </button>
+  </div>
+
+</div>

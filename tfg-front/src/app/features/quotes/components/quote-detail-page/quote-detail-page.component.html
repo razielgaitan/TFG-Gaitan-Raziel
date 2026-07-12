@@ -1,0 +1,439 @@
+<div class="flex flex-col gap-5 page-host">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="page-title">
+          @if (quote()) {
+            Presupuesto #{{ quote()!.numero_presupuesto }}
+          } @else {
+            Presupuesto
+          }
+        </h1>
+        @if (quote()) {
+          <span class="inline-flex items-center gap-1 status-badge"
+            [style.background]="statusStyle().bg"
+            [style.color]="statusStyle().color"
+            [style.border]="'1px solid ' + statusStyle().border">
+            <i [class]="statusIcon()"></i>
+            {{ statusLabel() }}
+          </span>
+        }
+      </div>
+      @if (quote()) {
+        <p class="page-subtitle">
+          Creado el {{ quote()!.fecha_creacion | date:'dd/MM/yyyy' }}
+          &middot;
+          Actualizado el {{ quote()!.fecha_actualizacion | date:'dd/MM/yyyy' }}
+        </p>
+      } @else {
+        <p class="page-subtitle">Cargando datos...</p>
+      }
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="goBack()"
+        class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 transition-colors cursor-pointer btn-back">
+        <i class="ti ti-arrow-left"></i>
+        Volver
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center py-20">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+
+  <div class="bg-white card">
+
+    <button type="button" (click)="toggleVehiculo()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-car card-icon"></i>
+        <span class="card-title">Vehículo y cliente</span>
+      </div>
+      <i class="ti chevron" [class]="openVehiculo() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openVehiculo()) {
+      <div class="divider">
+
+        <div class="cell">
+          <div class="data-label">Patente</div>
+          <span class="patente">{{ quote()!.vehiculo.patente }}</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid-4">
+          <div class="cell cell--r">
+            <div class="data-label">Marca</div>
+            <div class="data-value">{{ quote()!.vehiculo.marca || '—' }}</div>
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">Modelo</div>
+            <div class="data-value">{{ quote()!.vehiculo.modelo || '—' }}</div>
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">Año</div>
+            <div class="data-value">{{ quote()!.vehiculo.anio || '—' }}</div>
+          </div>
+          <div class="cell">
+            <div class="data-label">Color</div>
+            <div class="data-value">{{ quote()!.vehiculo.color || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid-2">
+          <div class="cell cell--r">
+            <div class="data-label">Cliente</div>
+            @if (quote()!.vehiculo.cliente?.nombre_completo) {
+              <div class="data-value">{{ quote()!.vehiculo.cliente!.nombre_completo }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+          <div class="cell">
+            <div class="data-label">Teléfono</div>
+            @if (quote()!.vehiculo.cliente?.telefono) {
+              <div class="data-value">{{ quote()!.vehiculo.cliente!.telefono }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  <div class="bg-white card">
+
+    <button type="button" (click)="toggleCondiciones()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-clipboard-list card-icon"></i>
+        <span class="card-title">Condiciones</span>
+      </div>
+      <i class="ti chevron" [class]="openCondiciones() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openCondiciones()) {
+      <div class="divider">
+
+        <div class="grid-4">
+          <div class="cell cell--r">
+            <div class="data-label data-label--lg">¿Es siniestro?</div>
+            @if (quote()!.es_siniestro) {
+              <span class="inline-flex items-center gap-1 badge badge--warning">
+                <i class="ti ti-alert-circle"></i>
+                Sí — siniestro
+              </span>
+            } @else {
+              <span class="inline-flex items-center gap-1 badge badge--neutral">
+                <i class="ti ti-minus"></i>
+                No
+              </span>
+            }
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">Compañía</div>
+            @if (quote()!.compania_seguro) {
+              <div class="data-value">{{ quote()!.compania_seguro }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">N° Siniestro</div>
+            @if (quote()!.numero_siniestro) {
+              <div class="data-value">{{ quote()!.numero_siniestro }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+          <div class="cell">
+            <div class="data-label">N° CLEAS</div>
+            @if (quote()!.numero_cleas) {
+              <div class="data-value">{{ quote()!.numero_cleas }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid-2">
+          <div class="cell cell--r">
+            <div class="data-label">Plazo de validez</div>
+            @if (quote()!.plazo_validez) {
+              <div class="data-value">{{ quote()!.plazo_validez }} días</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+          <div class="cell">
+            <div class="data-label">Creado por</div>
+            @if (quote()!.creadoPor?.nombre_completo) {
+              <div class="data-value">{{ quote()!.creadoPor!.nombre_completo }}</div>
+            } @else {
+              <div class="data-value data-value--muted">—</div>
+            }
+          </div>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  @if (totalOperations() > 0 || sectionsWithParts().length > 0) {
+    <div class="bg-white card">
+
+      <button type="button" (click)="toggleLabor()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-layout-grid card-icon"></i>
+          <span class="card-title">Detalle de mano de obra</span>
+          @if (totalOperations() > 0) {
+            <span class="badge-count">{{ totalOperations() }} operaciones</span>
+          }
+        </div>
+        <i class="ti chevron" [class]="openLabor() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openLabor()) {
+        <div class="labor-body">
+          @for (section of sectionsWithParts(); track section.id) {
+            @if (sectionMarkedCount(section) > 0) {
+              <div class="labor-section">
+                <button type="button" (click)="toggleLaborSection(section.id)"
+                  class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 labor-section-btn">
+                  <div class="flex items-center gap-2">
+                    <span class="labor-section-title">{{ section.nombre }}</span>
+                    <span class="labor-section-count">{{ sectionMarkedCount(section) }}</span>
+                  </div>
+                  <i class="ti labor-section-chevron" [class]="isLaborSectionOpen(section.id) ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+                </button>
+
+                @if (isLaborSectionOpen(section.id)) {
+                  <table class="w-full">
+                    <thead>
+                      <tr class="labor-th-row">
+                        <th class="labor-th-name">Pieza</th>
+                        @for (tt of taskTypes(); track tt.id) {
+                          <th class="labor-th-type">{{ tt.abreviatura }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (pieza of section.piezas; track pieza.id) {
+                        @if (piezaHasAnyMark(pieza.id)) {
+                          <tr class="labor-tr">
+                            <td class="labor-td-name">{{ pieza.nombre }}</td>
+                            @for (tt of taskTypes(); track tt.id) {
+                              <td class="labor-td-center">
+                                @if (isCellMarked(pieza.id, tt.id)) {
+                                  <div class="inline-flex items-center justify-center check-mark">
+                                    <i class="ti ti-check"></i>
+                                  </div>
+                                } @else {
+                                  <div class="check-empty"></div>
+                                }
+                              </td>
+                            }
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (quote()!.repuesto_items && quote()!.repuesto_items!.length > 0) {
+    <div class="bg-white card">
+
+      <button type="button" (click)="toggleRepuestos()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-packages card-icon"></i>
+          <span class="card-title">Repuestos</span>
+          <span class="badge-count badge-count--sm">{{ quote()!.repuesto_items!.length }}</span>
+        </div>
+        <i class="ti chevron" [class]="openRepuestos() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openRepuestos()) {
+        <div class="divider">
+          <table class="parts-table">
+            <thead>
+              <tr class="parts-thead-row">
+                <th class="parts-th parts-th--wide">Descripción</th>
+                <th class="parts-th parts-th--sm">Marca</th>
+                <th class="parts-th parts-th--c">Cant.</th>
+                <th class="parts-th parts-th--r">Precio unit.</th>
+                <th class="parts-th parts-th--wide">Categoría</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of quote()!.repuesto_items!; track item.id) {
+                <tr class="parts-tr">
+                  <td class="parts-td--main">
+                    <div class="data-value">{{ item.descripcion }}</div>
+                    @if (item.nro_repuesto && item.nro_repuesto !== '0') {
+                      <div class="item-num">N° {{ item.nro_repuesto }}</div>
+                    }
+                  </td>
+                  <td class="parts-td--sm">{{ item.marca || '—' }}</td>
+                  <td class="parts-td--center">{{ item.cantidad }}</td>
+                  <td class="parts-td--right">
+                    @if (item.precio_unitario && +item.precio_unitario > 0) {
+                      {{ _fmt(item.precio_unitario) }}
+                    } @else {
+                      <span class="text-muted">—</span>
+                    }
+                  </td>
+                  <td class="parts-td--cat">{{ getCategoryLabel(item.categoria) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="bg-white card">
+
+    <button type="button" (click)="toggleMontos()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-cash card-icon"></i>
+        <span class="card-title">Montos</span>
+        <span class="total-preview">{{ formattedTotal() }}</span>
+      </div>
+      <i class="ti chevron" [class]="openMontos() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openMontos()) {
+      <div class="divider">
+
+        <div class="grid-5">
+          <div class="cell cell--r">
+            <div class="data-label">MO Chapa</div>
+            <div class="data-value">{{ _fmt(quote()!.mo_chapa) }}</div>
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">MO Mecánica</div>
+            <div class="data-value">{{ _fmt(quote()!.mo_mecanica) }}</div>
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">Pintura</div>
+            <div class="data-value">{{ _fmt(quote()!.pintura) }}</div>
+          </div>
+          <div class="cell cell--r">
+            <div class="data-label">Repuestos</div>
+            <div class="data-value">{{ _fmt(quote()!.repuestos) }}</div>
+          </div>
+          <div class="cell">
+            <div class="data-label">Varios</div>
+            <div class="data-value">{{ _fmt(quote()!.varios) }}</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="total-footer">
+          <div class="total-label">Total</div>
+          <div class="total-value">{{ formattedTotal() }}</div>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  @if (fotos().length > 0) {
+    <div class="bg-white card">
+
+      <button type="button" (click)="toggleFotos()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-photo card-icon"></i>
+          <span class="card-title">Fotos de inspección</span>
+          <span class="badge-count badge-count--sm">{{ fotos().length }}</span>
+        </div>
+        <i class="ti chevron" [class]="openFotos() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openFotos()) {
+        <div class="photos-body">
+          <div class="photos-grid">
+            @for (foto of fotos(); track foto.id) {
+              <a [href]="foto.signedUrl" target="_blank" rel="noopener" class="photo-link">
+                <img [src]="foto.signedUrl" alt="Foto de inspección"
+                  class="photo-img"
+                  loading="lazy">
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (quote()!.observaciones) {
+    <div class="bg-white card">
+
+      <button type="button" (click)="toggleObservaciones()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-notes card-icon"></i>
+          <span class="card-title">Observaciones</span>
+        </div>
+        <i class="ti chevron" [class]="openObservaciones() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openObservaciones()) {
+        <div class="section-padded">
+          <p class="obs-text">{{ quote()!.observaciones }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (quote()!.orden_trabajo) {
+    <div class="bg-white card">
+      <button type="button" (click)="toggleOrdenTrabajo()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent card-btn">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-clipboard-list card-icon"></i>
+          <span class="card-title">Orden de trabajo vinculada</span>
+        </div>
+        <i class="ti chevron" [class]="openOrdenTrabajo() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+      @if (openOrdenTrabajo()) {
+        <div class="section-padded">
+          <div class="data-label data-label--lg">Número de orden</div>
+          <button type="button"
+            (click)="router.navigate(['/work-orders', quote()!.orden_trabajo!.id])"
+            class="inline-flex items-center gap-2 cursor-pointer border-0 bg-transparent p-0">
+            <span class="orden-num">#{{ quote()!.orden_trabajo!.numero_orden }}</span>
+            <i class="ti ti-external-link orden-icon"></i>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  }
+</div>

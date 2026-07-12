@@ -1,0 +1,79 @@
+<div class="dialog-root">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">
+        {{ isEdit ? 'Editar punto de inspección' : 'Nuevo punto de inspección' }}
+      </h2>
+      <p class="dialog-subtitle">
+        {{ isEdit ? 'Modificá los datos de este punto.' : 'Agregá un criterio para la inspección final.' }}
+      </p>
+    </div>
+    <button type="button" class="btn-close" (click)="dialogRef.close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="field-group">
+      <label class="field-label">
+        Descripción <span class="field-required">*</span>
+      </label>
+      <div class="field-wrap field-wrap--area">
+        <i class="ti ti-clipboard-check field-icon field-icon--area"></i>
+        <textarea formControlName="descripcion" rows="3" class="field-textarea"
+          placeholder="Ej: Pintura sin rayones ni manchas">
+        </textarea>
+      </div>
+      @if (form.get('descripcion')?.invalid && form.get('descripcion')?.touched) {
+        <span class="field-error">La descripción es obligatoria.</span>
+      }
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        Orden <span class="field-optional">(opcional)</span>
+      </label>
+      <div class="field-wrap field-wrap--input">
+        <i class="ti ti-sort-ascending-numbers field-icon"></i>
+        <input formControlName="orden" type="number" min="0" placeholder="Ej: 1" class="field-input">
+      </div>
+      <p class="field-hint">Dejalo vacío para agregar al final.</p>
+    </div>
+
+    @if (isEdit) {
+      <div class="toggle-row">
+        <div>
+          <p class="toggle-label">Estado</p>
+          <p class="toggle-hint">Los puntos inactivos no aparecen en nuevas inspecciones.</p>
+        </div>
+        <button type="button" class="toggle-btn"
+          (click)="form.get('activo')!.setValue(!form.get('activo')!.value)"
+          [style.background]="form.get('activo')!.value ? '#2563eb' : '#cbd5e1'">
+          <span class="toggle-thumb"
+                [style.left]="form.get('activo')!.value ? '23px' : '3px'"></span>
+        </button>
+      </div>
+    }
+
+  </form>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-cancel" (click)="dialogRef.close()" [disabled]="isSaving()">
+      Cancelar
+    </button>
+    <button type="button" class="btn-primary" (click)="save()"
+      [disabled]="form.invalid || isSaving()"
+      [style.opacity]="form.invalid || isSaving() ? '0.6' : '1'"
+      [style.cursor]="form.invalid || isSaving() ? 'not-allowed' : 'pointer'">
+      @if (isSaving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <i class="ti ti-check"></i>
+      }
+      {{ isEdit ? 'Guardar cambios' : 'Crear punto' }}
+    </button>
+  </div>
+
+</div>

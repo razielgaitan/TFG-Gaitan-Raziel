@@ -1,0 +1,414 @@
+<div class="flex flex-col gap-5 page-root">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="page-title">
+        {{ isEditMode() ? 'Editar Presupuesto' : 'Nuevo Presupuesto' }}
+      </h1>
+      <p class="page-subtitle">
+        {{ isEditMode() ? 'Modificá los datos del presupuesto' : 'Completá los datos del presupuesto para el vehículo' }}
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="goBack()"
+        class="btn-ghost inline-flex items-center gap-2 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
+        <i class="ti ti-arrow-left btn-icon"></i>
+        Volver
+      </button>
+      <button type="button" (click)="save()" [disabled]="isSaving() || quoteForm.get('vehicleId')?.invalid || quoteForm.get('quotedById')?.invalid"
+        class="btn-primary inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer border-0">
+        @if (isSaving()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Guardando...
+        } @else {
+          <i class="ti ti-file-description btn-icon"></i>
+          {{ isEditMode() ? 'Guardar cambios' : 'Guardar presupuesto' }}
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (fromWorkOrder()) {
+    <div class="from-wo-badge">
+      <i class="ti ti-clipboard-list from-wo-badge__icon"></i>
+      <span class="from-wo-badge__text">Desde orden de trabajo</span>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center py-20">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+
+    <form [formGroup]="quoteForm" class="flex flex-col gap-4">
+
+      @if (selectedVehicle(); as v) {
+        <div class="vehicle-banner flex items-center gap-5">
+          <i class="ti ti-car flex-shrink-0 vehicle-banner__car-icon"></i>
+          <div class="flex-1">
+            <div class="vehicle-banner__plate">{{ v.patente }}</div>
+            <div class="vehicle-banner__model">{{ (v.marca + ' ' + v.modelo) | lowercase }}</div>
+            <div class="flex items-center gap-2 mt-1">
+              <i class="ti ti-user-circle vehicle-banner__client-icon"></i>
+              <span class="vehicle-banner__client">{{ (v.cliente?.nombre_completo ?? '') | lowercase }}</span>
+            </div>
+          </div>
+          @if (!isEditMode()) {
+            <button type="button" (click)="selectedVehicle.set(null); quoteForm.patchValue({ vehicleId: '' })"
+              class="vehicle-banner__clear border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-70">
+              <i class="ti ti-x vehicle-banner__clear-icon"></i>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="bg-white vehicle-card">
+          <label class="field-label block mb-2">
+            Vehículo <span class="required">*</span>
+          </label>
+          <div class="relative">
+            <div class="field-wrap flex items-center gap-3">
+              <i class="ti ti-search flex-shrink-0 field-icon"></i>
+              <input type="text"
+                [value]="vehicleSearchTerm()"
+                (input)="onVehicleInput($event)"
+                (focus)="onVehicleFocus()"
+                (blur)="closeVehicleDropdownDelayed()"
+                placeholder="Buscá por patente, modelo o cliente..."
+                class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+            </div>
+            @if (showVehicleDropdown()) {
+              <div class="dropdown dropdown--vehicle">
+                <button type="button" (mousedown)="openNewVehicleDialog()"
+                  class="w-full flex items-center gap-2 cursor-pointer hover:bg-blue-50 transition-colors border-0 dropdown__new">
+                  <i class="ti ti-plus dropdown__new-icon"></i>
+                  <span class="dropdown__new-text">Registrar nuevo vehículo</span>
+                </button>
+                @for (v of filteredVehicles(); track v.id) {
+                  <button type="button" (mousedown)="selectVehicle(v)"
+                    class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 dropdown__item dropdown__item-v">
+                    <span class="dropdown__plate">{{ v.patente }}</span>
+                    <span class="dropdown__model">{{ (v.marca + ' ' + v.modelo) | lowercase }}</span>
+                    <span class="dropdown__client">{{ (v.cliente?.nombre_completo ?? '') | lowercase }}</span>
+                  </button>
+                }
+                @if (filteredVehicles().length === 0) {
+                  <div class="dropdown__empty">Sin resultados</div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (validationErrors().length) {
+        <div class="validation-errors">
+          @for (err of validationErrors(); track err) {
+            <p class="validation-errors__item">{{ err }}</p>
+          }
+        </div>
+      }
+
+      <div class="bg-white section-card">
+        <button type="button" (click)="toggleGeneral()"
+          class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent section-toggle">
+          <div class="flex items-center gap-3">
+            <i class="ti ti-info-circle section-icon"></i>
+            <span class="section-title">Datos generales</span>
+          </div>
+          <i class="ti chevron-icon" [class]="openGeneral() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+        </button>
+
+        @if (openGeneral()) {
+          <div class="section-body">
+
+            <div class="grid grid-cols-2 gap-4 mt-5">
+
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">
+                  Presupuestado por <span class="required">*</span>
+                </label>
+                <div class="relative">
+                  <button type="button"
+                    (click)="toggleQuoterDropdown()"
+                    (blur)="closeQuoterDropdownDelayed()"
+                    class="w-full flex items-center gap-3 cursor-pointer transition-colors field-select"
+                    [style.borderColor]="showQuoterDropdown() ? '#2563eb' : '#e2e8f0'">
+                    <i class="ti ti-user-circle flex-shrink-0 field-icon"></i>
+                    <span class="flex-1 truncate select-value"
+                      [style.color]="selectedQuoter() ? '#1e293b' : '#94a3b8'">
+                      {{ selectedQuoter() ? quoterLabel(selectedQuoter()!) : 'Sin asignar' }}
+                    </span>
+                    <i class="ti ti-chevron-down field-chevron"></i>
+                  </button>
+                  @if (showQuoterDropdown()) {
+                    <div class="dropdown">
+                      <button type="button" (mousedown)="selectQuoter(null)"
+                        class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent dropdown__item"
+                        [style.color]="!selectedQuoter() ? '#2563eb' : '#64748b'"
+                        [style.fontWeight]="!selectedQuoter() ? '600' : '400'">
+                        Sin asignar
+                      </button>
+                      @for (q of eligibleQuoters(); track q.id) {
+                        <button type="button" (mousedown)="selectQuoter(q)"
+                          class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent dropdown__item"
+                          [style.color]="selectedQuoter()?.id === q.id ? '#2563eb' : '#1e293b'"
+                          [style.fontWeight]="selectedQuoter()?.id === q.id ? '600' : '400'">
+                          {{ quoterLabel(q) }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">Plazo de validez</label>
+                <div class="field-wrap flex items-center gap-2.5">
+                  <i class="ti ti-clock flex-shrink-0 field-icon"></i>
+                  <input formControlName="plazoValidez" type="number" min="1"
+                    class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+                  <span class="field-hint">días</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mt-4">
+
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">
+                  Compañía de seguro <span class="optional">(opcional)</span>
+                </label>
+                <div class="relative">
+                  <div class="field-wrap flex items-center gap-3"
+                    [style.borderColor]="showInsuranceDropdown() ? '#2563eb' : '#e2e8f0'">
+                    <i class="ti ti-shield flex-shrink-0 field-icon"></i>
+                    <input #insuranceInput type="text"
+                      [value]="insuranceSearch() || selectedInsurance()"
+                      (input)="onInsuranceInput($event)"
+                      (focus)="onInsuranceFocus()"
+                      (blur)="closeInsuranceDropdownDelayed()"
+                      (keydown)="onInsuranceKeydown($event, insuranceInput)"
+                      placeholder="Sin compañía"
+                      class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+                    @if (selectedInsurance()) {
+                      <button type="button" (mousedown)="selectInsurance(null)"
+                        class="field-clear border-0 bg-transparent cursor-pointer flex-shrink-0">
+                        <i class="ti ti-x field-clear-icon"></i>
+                      </button>
+                    } @else {
+                      <i class="ti ti-chevron-down flex-shrink-0 field-chevron"></i>
+                    }
+                  </div>
+                  @if (showInsuranceDropdown()) {
+                    <div id="insurance-opts" class="dropdown">
+                      @for (c of filteredInsurance(); track c; let i = $index) {
+                        <button type="button" (mousedown)="selectInsurance(c)"
+                          class="w-full text-left cursor-pointer transition-colors border-0 dropdown__item--sm"
+                          [style.background]="insuranceHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                          [style.color]="selectedInsurance() === c ? '#2563eb' : '#1e293b'"
+                          [style.fontWeight]="selectedInsurance() === c ? '600' : '400'">
+                          {{ c }}
+                        </button>
+                      }
+                      @if (filteredInsurance().length === 0) {
+                        <div class="dropdown__empty">Sin resultados</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">
+                  N° de siniestro <span class="optional">(opcional)</span>
+                </label>
+                <div class="field-wrap flex items-center gap-2.5">
+                  <i class="ti ti-hash flex-shrink-0 field-icon"></i>
+                  <input formControlName="claimNumber" type="text" placeholder="Sin siniestro"
+                    class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">
+                  N° Cleas <span class="optional">(opcional)</span>
+                </label>
+                <div class="field-wrap flex items-center gap-2.5">
+                  <i class="ti ti-hash flex-shrink-0 field-icon"></i>
+                  <input formControlName="cleasNumber" type="text" placeholder="Sin cleas"
+                    class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+                </div>
+              </div>
+
+            </div>
+
+            <div class="mt-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="field-label">
+                  Observaciones <span class="optional">(opcional)</span>
+                </label>
+                <div class="field-wrap field-wrap--textarea flex items-start gap-2.5">
+                  <i class="ti ti-notes flex-shrink-0 field-icon field-icon--top"></i>
+                  <textarea formControlName="observaciones" rows="2" placeholder="Ej: Daño en paragolpes y capó"
+                    class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none field-input"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <app-labor-matrix
+        [sections]="vehicleSections()"
+        [taskTypes]="taskTypes()"
+        [initialCells]="_initialMarkedCells()" />
+
+      <div class="bg-white section-card">
+        <button type="button" (click)="toggleParts()"
+          class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent section-toggle">
+          <div class="flex items-center gap-3">
+            <i class="ti ti-settings-2 section-icon"></i>
+            <span class="section-title">Repuestos</span>
+            @if (partsCount() > 0) {
+              <span class="section-badge">{{ partsCount() }} ítems</span>
+            }
+          </div>
+          <i class="ti chevron-icon" [class]="openParts() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+        </button>
+
+        @if (openParts()) {
+          <div class="section-body--parts">
+
+            <div class="grid parts-header">
+              <span class="parts-col-label">DESCRIPCIÓN</span>
+              <span class="parts-col-label">MARCA</span>
+              <span class="parts-col-label">CATEGORÍA</span>
+              <span class="parts-col-label text-center">CANT.</span>
+              <span class="parts-col-label text-right">P. UNITARIO</span>
+              <span></span>
+            </div>
+
+            <div formArrayName="parts" class="flex flex-col gap-2.5">
+              @for (ctrl of partsArray.controls; track $index; let i = $index) {
+                <div [formGroupName]="i" class="grid items-center parts-row">
+                  <input formControlName="name" type="text" placeholder="Ej: Paragolpe delantero"
+                    class="border-none outline-none bg-transparent part-input">
+                  <input formControlName="notes" type="text" placeholder="Ej: Ford original"
+                    class="border-none outline-none bg-transparent part-input">
+
+                  <div class="relative">
+                    <button type="button" (click)="toggleCategoryDropdown(i)"
+                      class="inline-flex items-center justify-between w-full cursor-pointer part-select">
+                      <span class="truncate"
+                        [style.color]="partsArray.at(i).get('categoria')?.value ? '#1e293b' : '#94a3b8'">
+                        {{ partsArray.at(i).get('categoria')?.value ? getCategoryLabel(partsArray.at(i).get('categoria')?.value) : 'Categoría' }}
+                      </span>
+                      <i class="ti ti-chevron-down part-select-chevron"></i>
+                    </button>
+                    @if (openCategoryDropdownIndex() === i) {
+                      <div class="dropdown dropdown--category">
+                        <button type="button" (click)="selectCategoryForPart(i, '')"
+                          class="w-full text-left cursor-pointer transition-colors dropdown__item--cat"
+                          [style.color]="!partsArray.at(i).get('categoria')?.value ? '#94a3b8' : '#1e293b'"
+                          [style.background]="!partsArray.at(i).get('categoria')?.value ? '#f8fafc' : 'transparent'">
+                          Sin categoría
+                        </button>
+                        @for (cat of partCategories; track cat.value) {
+                          <button type="button" (click)="selectCategoryForPart(i, cat.value)"
+                            class="w-full text-left cursor-pointer transition-colors dropdown__item--cat"
+                            [style.background]="partsArray.at(i).get('categoria')?.value === cat.value ? '#eff6ff' : 'transparent'"
+                            [style.color]="partsArray.at(i).get('categoria')?.value === cat.value ? '#2563eb' : '#1e293b'">
+                            {{ cat.label }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <input formControlName="quantity" type="number" min="1" step="1" placeholder="1"
+                    class="border-none outline-none bg-transparent text-center part-input">
+                  <input formControlName="unitPrice" type="number" min="0" placeholder="0"
+                    (focus)="clearPartPriceIfZero(i)"
+                    (blur)="restorePartPriceIfEmpty(i)"
+                    class="border-none outline-none bg-transparent text-right part-input">
+                  <button type="button" (click)="removePart(i)"
+                    class="inline-flex items-center justify-center border-0 bg-transparent cursor-pointer transition-colors remove-btn">
+                    <i class="ti ti-x remove-icon"></i>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <button type="button" (click)="addPart()"
+              class="inline-flex items-center gap-2 cursor-pointer hover:bg-blue-50 transition-colors add-part-btn">
+              <i class="ti ti-plus btn-icon"></i>
+              Agregar repuesto
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="bg-white section-card">
+        <button type="button" (click)="togglePrices()"
+          class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent section-toggle">
+          <div class="flex items-center gap-3">
+            <i class="ti ti-receipt section-icon"></i>
+            <span class="section-title">Montos</span>
+          </div>
+          <i class="ti chevron-icon" [class]="openPrices() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+        </button>
+
+        @if (openPrices()) {
+          <div class="section-body--prices">
+
+            <div class="flex items-center justify-between price-row">
+              <span class="price-label">M.O. Chapa</span>
+              <input formControlName="laborBodyPrice" type="number" min="0"
+                (focus)="clearIfZero('laborBodyPrice')" (blur)="restoreIfEmpty('laborBodyPrice')"
+                class="text-right border-none outline-none price-input">
+            </div>
+
+            <div class="flex items-center justify-between price-row">
+              <span class="price-label">M.O. Mecánica</span>
+              <input formControlName="laborMechanicalPrice" type="number" min="0"
+                (focus)="clearIfZero('laborMechanicalPrice')" (blur)="restoreIfEmpty('laborMechanicalPrice')"
+                class="text-right border-none outline-none price-input">
+            </div>
+
+            <div class="flex items-center justify-between price-row">
+              <span class="price-label">Pintura</span>
+              <input formControlName="paintPrice" type="number" min="0"
+                (focus)="clearIfZero('paintPrice')" (blur)="restoreIfEmpty('paintPrice')"
+                class="text-right border-none outline-none price-input">
+            </div>
+
+            <div class="flex items-center justify-between price-row">
+              <span class="price-label">Repuestos</span>
+              <div class="price-computed">{{ formatCurrency(partsTotal()) }}</div>
+            </div>
+
+            <div class="flex items-center justify-between price-row">
+              <span class="price-label">Varios</span>
+              <input formControlName="miscPrice" type="number" min="0"
+                (focus)="clearIfZero('miscPrice')" (blur)="restoreIfEmpty('miscPrice')"
+                class="text-right border-none outline-none price-input">
+            </div>
+
+            <div class="flex items-center justify-between price-total">
+              <span class="price-total__label">Importe total</span>
+              <span class="price-total__value">{{ formatCurrency(grandTotal()) }}</span>
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <app-quote-photos
+        [quoteId]="editQuoteId()"
+        [initialFotos]="_initialFotos()" />
+
+    </form>
+  }
+
+</div>

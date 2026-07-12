@@ -1,0 +1,139 @@
+<div class="dialog-root">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">
+        {{ isEditMode() ? 'Editar etapa' : 'Nueva etapa' }}
+      </h2>
+      <p class="dialog-subtitle">
+        {{ isEditMode() ? 'Modificá la configuración de esta etapa.' : 'Configurá una nueva etapa del flujo de trabajo.' }}
+      </p>
+    </div>
+    <button type="button" class="btn-close" (click)="dialogRef.close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="stageForm" class="dialog-form">
+
+    <div class="field-group">
+      <label class="field-label">
+        Nombre <span class="field-required">*</span>
+      </label>
+      <div class="field-wrap">
+        <i class="ti ti-tag field-icon"></i>
+        <input formControlName="nombre" type="text" placeholder="Ej: Chapa y pintura" class="field-input">
+      </div>
+      @if (stageForm.get('nombre')?.invalid && stageForm.get('nombre')?.touched) {
+        <span class="field-error">El nombre es obligatorio (mínimo 2 caracteres).</span>
+      }
+    </div>
+
+    <div class="color-section">
+      <label class="field-label">Color</label>
+      <div class="color-picker-row">
+        <div class="color-swatch" [style.background]="stageForm.get('color')?.value">
+          <input type="color" formControlName="color" class="color-input">
+        </div>
+        <div class="color-presets">
+          @for (c of presetColors; track c) {
+            <button type="button" class="color-preset-btn"
+              (click)="selectColor(c)"
+              [style.background]="c"
+              [style.outline]="stageForm.get('color')?.value === c ? '2px solid #1e293b' : '2px solid transparent'"
+              [style.outlineOffset]="stageForm.get('color')?.value === c ? '2px' : '0'"
+              [style.transform]="stageForm.get('color')?.value === c ? 'scale(1.15)' : 'scale(1)'">
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        Encargado <span class="field-optional">(opcional)</span>
+      </label>
+      <div class="dropdown-wrap">
+        <button type="button" class="dropdown-trigger"
+          (click)="toggleEncargadoDropdown()"
+          (blur)="closeEncargadoDelayed()">
+          <i class="ti ti-user dropdown-trigger-icon"></i>
+          <span class="dropdown-trigger-text"
+            [style.color]="selectedEmployee() ? '#1e293b' : '#94a3b8'">
+            {{ selectedEmployee()?.nombre_completo ?? 'Sin encargado' }}
+          </span>
+          <i class="ti ti-chevron-down dropdown-chevron"
+             [style.transform]="showEncargadoDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+        </button>
+        @if (showEncargadoDropdown()) {
+          <div class="dropdown-list">
+            <button type="button" class="dropdown-item" (mousedown)="selectEncargado(null)"
+              [style.color]="!_selectedEncargadoId() ? '#2563eb' : '#64748b'"
+              [style.fontWeight]="!_selectedEncargadoId() ? '600' : '400'">
+              Sin encargado
+            </button>
+            @for (emp of employees(); track emp.id) {
+              <button type="button" class="dropdown-item" (mousedown)="selectEncargado(emp.id)"
+                [style.color]="_selectedEncargadoId() === emp.id ? '#2563eb' : '#1e293b'"
+                [style.fontWeight]="_selectedEncargadoId() === emp.id ? '600' : '400'">
+                {{ emp.nombre_completo }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="flags-group">
+
+      <label class="flag-label">
+        <input type="checkbox" formControlName="notificaCliente" class="flag-checkbox">
+        <div class="flag-content">
+          <p class="flag-title">Notificar al cliente</p>
+          <p class="flag-hint">Se enviará una notificación cuando la orden llegue a esta etapa.</p>
+        </div>
+        <i class="ti ti-brand-whatsapp flag-icon flag-icon--whatsapp"></i>
+      </label>
+
+      <label class="flag-label">
+        <input type="checkbox" formControlName="esBloqueante" class="flag-checkbox">
+        <div class="flag-content">
+          <p class="flag-title">Etapa bloqueante</p>
+          <p class="flag-hint">Las órdenes no pueden avanzar hasta cumplir condiciones específicas.</p>
+        </div>
+        <i class="ti ti-lock flag-icon flag-icon--lock"></i>
+      </label>
+
+      @if (isEditMode()) {
+        <label class="flag-label">
+          <input type="checkbox" formControlName="esPredeterminada" class="flag-checkbox">
+          <div class="flag-content">
+            <p class="flag-title">Etapa predeterminada</p>
+            <p class="flag-hint">Las nuevas órdenes ingresarán automáticamente en esta etapa.</p>
+          </div>
+          <i class="ti ti-star flag-icon flag-icon--star"></i>
+        </label>
+      }
+
+    </div>
+
+  </form>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-cancel" (click)="dialogRef.close()" [disabled]="isSubmitting()">
+      Cancelar
+    </button>
+    <button type="button" class="btn-primary" (click)="onSubmit()"
+      [disabled]="stageForm.invalid || isSubmitting()"
+      [style.opacity]="stageForm.invalid || isSubmitting() ? '0.6' : '1'"
+      [style.cursor]="stageForm.invalid || isSubmitting() ? 'not-allowed' : 'pointer'">
+      @if (isSubmitting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <i class="ti ti-check"></i>
+      }
+      {{ isEditMode() ? 'Guardar cambios' : 'Crear etapa' }}
+    </button>
+  </div>
+
+</div>

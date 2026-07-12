@@ -1,0 +1,55 @@
+<mat-sidenav-container class="h-screen bg-gray-50">
+
+  <mat-sidenav #sidenav mode="side" opened class="w-64 bg-white border-r border-gray-200 shadow-sm">
+
+    <nav style="padding: 16px 12px; flex: 1; overflow-y: auto;">
+      @for (group of navItems(); track group.section) {
+        @if (!$first) {
+          <div style="height: 1px; background: #f1f5f9; margin: 8px 0;"></div>
+        }
+        <div style="font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.08em;
+                    text-transform: uppercase; padding: 8px 12px 4px;">
+          {{ group.section }}
+        </div>
+        @for (item of group.items; track item.route) {
+          <a [routerLink]="item.route" routerLinkActive #rla="routerLinkActive"
+            class="hover:bg-gray-50"
+            style="display:flex; align-items:center; gap:12px; padding:10px 12px;
+                   border-radius:10px; text-decoration:none; margin-bottom:2px;
+                   font-size:14px; font-weight:500; transition:background 0.15s;"
+            [style.background]="rla.isActive ? '#2563eb' : ''"
+            [style.color]="rla.isActive ? '#ffffff' : '#374151'">
+            <i class="ti {{ item.icon }}" style="font-size:18px; flex-shrink:0;"></i>
+            {{ item.label }}
+          </a>
+        }
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+
+    <mat-toolbar class="bg-white border-b border-gray-200 shadow-sm h-16 flex justify-between items-center px-4">
+
+      <button mat-icon-button (click)="sidenav.toggle()" class="text-gray-600">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <div class="flex items-center gap-4">
+        <div class="flex flex-col text-right">
+          @if (userFullName) {
+          <span class="text-sm font-medium text-gray-800">{{ userFullName }}</span>
+          }
+        </div>
+        <button mat-icon-button color="warn" (click)="logout()" title="Cerrar Sesión">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </mat-toolbar>
+
+    <main class="p-6 flex-1 overflow-y-auto min-h-0 bg-gray-100">
+      <router-outlet></router-outlet>
+    </main>
+
+  </mat-sidenav-content>
+</mat-sidenav-container>

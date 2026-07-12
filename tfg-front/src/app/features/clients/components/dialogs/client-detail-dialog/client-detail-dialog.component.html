@@ -1,0 +1,133 @@
+<div class="dialog-container flex flex-col bg-white">
+
+  <div class="dialog-header flex justify-between items-start">
+    <div>
+      <h2 class="dialog-title">{{ client.nombre_completo }}</h2>
+      <p class="dialog-meta">
+        {{ client.telefono }}
+        @if (client.correo) {
+          <span class="separator">·</span>{{ client.correo }}
+        }
+      </p>
+    </div>
+    <button (click)="close()" class="btn-close hover:text-gray-500 transition-colors">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="section-body">
+
+    <div class="section-header flex items-center justify-between">
+      <span class="section-title">Vehículos</span>
+      <button (click)="openNewVehicle()"
+        class="btn-new-vehicle flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none">
+        <i class="ti ti-plus"></i>
+        Nuevo vehículo
+      </button>
+    </div>
+
+    <div class="table-card">
+
+      @if (isLoading()) {
+        <div class="loading-wrap flex justify-center items-center">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+      } @else if (vehicles().length === 0) {
+        <div class="empty-wrap flex flex-col items-center justify-center">
+          <i class="ti ti-car empty-icon"></i>
+          <p class="empty-title">Sin vehículos registrados</p>
+          <p class="empty-subtitle">Agregá un vehículo con el botón de arriba.</p>
+        </div>
+      } @else {
+        <table class="vehicle-table">
+          <thead>
+            <tr class="thead-row">
+              <th class="th-cell">PATENTE</th>
+              <th class="th-cell">VEHÍCULO</th>
+              <th class="th-cell">AÑO</th>
+              <th class="th-cell">COLOR</th>
+              <th class="th-cell th-cell--center">ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (vehicle of vehicles(); track vehicle.id; let last = $last) {
+              <tr class="hover:bg-[#f8fafc] transition-colors border-[#f1f5f9]"
+                  [class.border-b]="!last">
+                <td class="td-cell">
+                  <span class="cell-plate">{{ vehicle.patente }}</span>
+                </td>
+                <td class="td-cell">
+                  <span class="cell-secondary">{{ vehicle.marca }} {{ vehicle.modelo }}</span>
+                </td>
+                <td class="td-cell">
+                  <span class="cell-secondary">{{ vehicle.anio }}</span>
+                </td>
+                <td class="td-cell">
+                  <span class="cell-secondary">{{ vehicle.color || '—' }}</span>
+                </td>
+                <td class="td-cell td-cell--center">
+                  <div class="flex items-center justify-center gap-4">
+                    <button (click)="openEditVehicle(vehicle)"
+                      appTooltip="Editar vehículo"
+                      class="btn-edit border-0 outline-none bg-transparent transition-colors cursor-pointer">
+                      <i class="ti ti-pencil action-icon"></i>
+                    </button>
+                    <button (click)="confirmDelete(vehicle)"
+                      appTooltip="Eliminar vehículo"
+                      class="btn-delete border-0 outline-none bg-transparent transition-colors cursor-pointer">
+                      <i class="ti ti-trash action-icon"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+    </div>
+  </div>
+
+</div>
+
+@if (showDeleteModal()) {
+  <div class="modal-overlay fixed inset-0 z-[9999] flex items-center justify-center">
+    <div class="modal-card bg-white">
+
+      <div class="modal-icon-wrap mx-auto flex items-center justify-center">
+        <i class="ti ti-trash"></i>
+      </div>
+
+      <h3 class="modal-title">¿Eliminar vehículo?</h3>
+
+      @if (vehicleToDelete()) {
+        <p class="modal-text">
+          Estás por eliminar <strong>{{ vehicleToDelete()!.patente }}</strong>.
+        </p>
+      }
+      <p class="modal-warning">Esta acción es permanente y no se puede deshacer.</p>
+
+      @if (deleteError()) {
+        <p class="modal-error">{{ deleteError() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button (click)="cancelDelete()" [disabled]="isDeleting()"
+          class="btn-modal btn-modal--cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
+          Cancelar
+        </button>
+        <button (click)="executeDelete()" [disabled]="isDeleting()"
+          class="btn-modal btn-modal--delete inline-flex items-center justify-center gap-2 hover:bg-red-700 disabled:opacity-60 transition-colors cursor-pointer">
+          @if (isDeleting()) {
+            <mat-spinner diameter="16"></mat-spinner>
+            Eliminando...
+          } @else {
+            <i class="ti ti-trash"></i>
+            Eliminar
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

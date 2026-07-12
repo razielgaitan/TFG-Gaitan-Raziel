@@ -1,0 +1,81 @@
+.dialog-wrap {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 28px 32px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.header-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+
+.plate-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.06em;
+}
+
+.vehicle-name { font-size: 15px; font-weight: 600; color: #374151; margin: 0; text-transform: capitalize; }
+
+.dialog-body { padding: 8px 32px; }
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child { border-bottom: none; }
+  &.align-start { align-items: flex-start; }
+}
+
+.row-label { display: flex; align-items: center; gap: 10px; width: 160px; flex-shrink: 0; }
+.row-icon  { font-size: 16px; color: #94a3b8; }
+.row-label-text { font-size: 13px; font-weight: 500; color: #64748b; }
+
+.row-value {
+  font-size: 14px;
+  color: #1e293b;
+
+  &.capitalize { text-transform: capitalize; }
+  &.mono { font-family: monospace; letter-spacing: 0.03em; }
+}
+
+.client-info  { display: flex; flex-direction: column; gap: 3px; }
+.client-name  { font-size: 14px; font-weight: 600; color: #1e293b; text-transform: capitalize; }
+.client-meta  { font-size: 13px; color: #64748b; }
+
+.dialog-footer { display: flex; gap: 10px; padding: 8px 32px 28px; }
+
+
+.btn-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  transition: opacity 0.15s;
+
+  i { font-size: 15px; }
+  &:hover { opacity: 0.88; }
+}

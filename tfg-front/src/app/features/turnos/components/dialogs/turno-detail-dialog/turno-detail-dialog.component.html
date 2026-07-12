@@ -1,0 +1,93 @@
+<div class="dialog-wrap">
+
+  <div class="dialog-header">
+    <div>
+      <div class="header-title-row">
+        <span class="patente-badge">{{ appt.vehiculo.patente }}</span>
+        <span class="estado-badge"
+          [style.background]="estadoChip.bg"
+          [style.color]="estadoChip.color">
+          {{ estadoChip.label }}
+        </span>
+      </div>
+      <p class="vehicle-name">
+        {{ appt.vehiculo.marca | lowercase }} {{ appt.vehiculo.modelo | lowercase }}
+      </p>
+    </div>
+    <button class="close-btn" (click)="close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="info-section">
+
+    <div class="info-row">
+      <div class="info-label">
+        <i class="ti ti-calendar info-icon"></i>
+        <span class="info-label-text">Fecha</span>
+      </div>
+      <span class="info-value">{{ fechaFormatted }}</span>
+    </div>
+
+    @if (appt.hora) {
+      <div class="info-row">
+        <div class="info-label">
+          <i class="ti ti-clock info-icon"></i>
+          <span class="info-label-text">Hora</span>
+        </div>
+        <span class="info-value">{{ appt.hora }}</span>
+      </div>
+    }
+
+    <div class="info-row">
+      <div class="info-label">
+        <i class="ti ti-tool info-icon"></i>
+        <span class="info-label-text">Tipo</span>
+      </div>
+      <span class="tipo-badge">{{ tipoLabel }}</span>
+    </div>
+
+    <div class="info-row">
+      <div class="info-label">
+        <i class="ti ti-flag info-icon"></i>
+        <span class="info-label-text">Prioridad</span>
+      </div>
+      <span class="info-value">{{ prioridadLabel }}</span>
+    </div>
+
+    <div class="info-row info-row--top"
+      [style.borderBottom]="appt.observaciones ? '1px solid #f1f5f9' : 'none'">
+      <div class="info-label info-label--top">
+        <i class="ti ti-user info-icon"></i>
+        <span class="info-label-text">Cliente</span>
+      </div>
+      @if (appt.vehiculo.cliente) {
+        <div class="client-info">
+          <span class="client-name">{{ appt.vehiculo.cliente.nombre_completo | lowercase }}</span>
+          <span class="client-detail">{{ appt.vehiculo.cliente.telefono }}</span>
+          @if (appt.vehiculo.cliente.correo) {
+            <span class="client-detail">{{ appt.vehiculo.cliente.correo }}</span>
+          }
+        </div>
+      } @else {
+        <span class="info-empty">—</span>
+      }
+    </div>
+
+    @if (appt.observaciones) {
+      <div class="info-row info-row--top">
+        <div class="info-label info-label--top">
+          <i class="ti ti-notes info-icon"></i>
+          <span class="info-label-text">Observaciones</span>
+        </div>
+        <span class="info-value--obs">{{ appt.observaciones }}</span>
+      </div>
+    }
+
+  </div>
+
+  <div class="dialog-footer">
+    <button class="btn-close" (click)="close()">Cerrar</button>
+  </div>
+
+</div>

@@ -1,0 +1,52 @@
+.section-card   { border-radius: 12px; border: 1px solid #e2e8f0; }
+.section-toggle { padding: 18px 24px; border-radius: 12px; }
+.section-icon   { font-size: 20px; color: #2563eb; }
+.section-title  { font-size: 15px; font-weight: 600; color: #1e293b; }
+.section-badge  { background: #eff6ff; color: #2563eb; border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 500; }
+.chevron-icon   { font-size: 18px; color: #94a3b8; }
+
+.section-body--photos { border-top: 1px solid #f1f5f9; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.hidden-input { display: none; }
+
+.photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+
+.photo-item {
+  position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+  border: 1.5px solid #e2e8f0; background: #f8fafc;
+}
+.photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.photo-fallback {
+  position: absolute; inset: 0; background: #f8fafc;
+  flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.photo-fallback-icon    { font-size: 22px; color: #94a3b8; }
+.photo-fallback-caption { font-size: 10px; color: #94a3b8; }
+
+.photo-overlay {
+  position: absolute; inset: 0; background: rgba(255,255,255,0.75);
+  display: flex; align-items: center; justify-content: center;
+}
+.photo-error-overlay {
+  position: absolute; inset: 0; background: rgba(254,242,242,0.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.photo-error-icon { font-size: 20px; color: #ef4444; }
+.photo-error-text { font-size: 10px; color: #ef4444; font-weight: 500; }
+
+.photo-remove-btn {
+  position: absolute; top: 5px; right: 5px; width: 22px; height: 22px;
+  border-radius: 50%; background: rgba(15,23,42,0.55);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.photo-remove-icon { font-size: 11px; color: white; }
+
+.upload-zone {
+  border: 2px dashed #cbd5e1; border-radius: 12px; padding: 40px 20px;
+  background: transparent; font-family: 'Segoe UI', system-ui, sans-serif;
+  &:hover { border-color: #93c5fd; }
+}
+.upload-icon  { font-size: 34px; color: #94a3b8; margin-bottom: 12px; }
+.upload-title { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+.upload-hint  { font-size: 13px; color: #94a3b8; }

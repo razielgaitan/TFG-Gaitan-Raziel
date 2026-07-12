@@ -1,0 +1,27 @@
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-box {
+  max-width: 420px;
+  border-radius: 16px;
+  padding: 28px 32px;
+}
+
+.note-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fef9c3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.note-icon  { font-size: 20px; color: #d97706; }
+.note-title { font-size: 13px; font-weight: 600; color: #1e293b; margin: 0; }
+.note-desc  { font-size: 12px; color: #94a3b8; margin: 2px 0 0 0; }
+.close-btn  { color: #94a3b8; padding: 4px; line-height: 1; }
+.close-icon { font-size: 18px; }
+.note-text  { font-size: 14px; color: #374151; line-height: 1.6; margin: 0; white-space: pre-wrap; }

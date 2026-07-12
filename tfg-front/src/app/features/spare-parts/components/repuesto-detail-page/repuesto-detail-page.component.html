@@ -1,0 +1,292 @@
+<div class="flex flex-col gap-5 page-wrap">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="page-title">{{ formatNroRepuesto() }}</h1>
+      @if (repuesto()) {
+      <p class="page-subtitle">
+        Creado el {{ repuesto()!.fecha_creacion | date:'dd/MM/yyyy' }}
+        &middot;
+        Actualizado el {{ repuesto()!.fecha_actualizacion | date:'dd/MM/yyyy' }}
+      </p>
+      } @else {
+      <p class="page-subtitle">Cargando datos...</p>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="goBack()"
+        class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 transition-colors cursor-pointer btn-back">
+        <i class="ti ti-arrow-left btn-icon"></i>
+        Volver
+      </button>
+      <button type="button" (click)="goEdit()" [disabled]="isLoading()"
+        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer border-0 btn-edit">
+        <i class="ti ti-pencil btn-icon"></i>
+        Editar
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+  <div class="flex justify-center items-center py-20">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+  } @else {
+
+  <div class="bg-white accordion-card">
+
+    <button type="button" (click)="toggleDatos()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-tool section-icon"></i>
+        <span class="section-title">Datos del repuesto</span>
+      </div>
+      <i class="ti chevron-icon" [class]="openDatos() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openDatos()) {
+    <div class="section-body">
+
+      <div class="data-cell">
+        <div class="cell-label">Descripción</div>
+        @if (repuesto()?.descripcion) {
+        <div class="cell-value--large">{{ repuesto()!.descripcion }}</div>
+        } @else {
+        <div class="cell-value--empty">—</div>
+        }
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="data-grid data-grid--4">
+
+        <div class="data-cell">
+          <div class="cell-label">Marca</div>
+          @if (repuesto()?.marca) {
+          <div class="cell-value">{{ repuesto()!.marca }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Cantidad</div>
+          <div class="cell-value">{{ repuesto()?.cantidad ?? '—' }}</div>
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Precio unitario</div>
+          @if (repuesto()?.precio_unitario && +repuesto()!.precio_unitario > 0) {
+          <div class="cell-value">$ {{ +repuesto()!.precio_unitario | number:'1.2-2' }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Fecha est. llegada</div>
+          @if (repuesto()?.fecha_estimada_llegada) {
+          <div class="cell-value">{{ repuesto()!.fecha_estimada_llegada | date:'dd/MM/yyyy' }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="data-grid data-grid--4">
+
+        <div class="data-cell">
+          <div class="cell-label">Categoría</div>
+          @if (categoryLabel()) {
+          <div class="cell-value">{{ categoryLabel() }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Estado</div>
+          @if (repuesto()?.estado) {
+          <span class="inline-flex items-center gap-1 status-badge" [style.background]="statusStyle().bg"
+            [style.color]="statusStyle().color" [style.border]="'1px solid ' + statusStyle().border">
+            <i [class]="statusIcon()" class="status-icon"></i>
+            {{ statusLabel() }}
+          </span>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">¿Es bloqueante?</div>
+          @if (repuesto()?.es_bloqueante) {
+          <span class="inline-flex items-center gap-1 badge-blocking">
+            <i class="ti ti-lock badge-icon"></i>
+            Sí — pausa la OT
+          </span>
+          } @else {
+          <span class="inline-flex items-center gap-1 badge-non-blocking">
+            <i class="ti ti-lock-open badge-icon"></i>
+            No — no afecta
+          </span>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">OT vinculada</div>
+          @if (repuesto()?.orden_trabajo) {
+          <span class="ot-link">
+            {{ repuesto()!.orden_trabajo!.vehiculo?.patente ?? repuesto()!.orden_trabajo!.id.slice(0, 8) }}
+          </span>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="bg-white accordion-card">
+
+    <button type="button" (click)="toggleProveedor()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-building-store section-icon"></i>
+        <span class="section-title">Proveedor y seguro</span>
+      </div>
+      <i class="ti chevron-icon" [class]="openProveedor() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openProveedor()) {
+    <div class="section-body">
+      <div class="data-grid data-grid--3">
+
+        <div class="data-cell">
+          <div class="cell-label">Proveedor</div>
+          @if (repuesto()?.proveedor) {
+          <div class="cell-value">{{ repuesto()!.proveedor }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Compañía</div>
+          @if (repuesto()?.compania) {
+          <div class="cell-value">{{ repuesto()!.compania }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">N° Siniestro</div>
+          @if (repuesto()?.nro_siniestro) {
+          <div class="cell-value">{{ repuesto()!.nro_siniestro }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="bg-white accordion-card">
+
+    <button type="button" (click)="toggleRemito()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-receipt-2 section-icon"></i>
+        <span class="section-title">Remito</span>
+      </div>
+      <i class="ti chevron-icon" [class]="openRemito() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openRemito()) {
+    <div class="section-body">
+      <div class="data-grid data-grid--2">
+
+        <div class="data-cell">
+          <div class="cell-label">N° Remito</div>
+          @if (repuesto()?.nro_remito) {
+          <div class="cell-value">{{ repuesto()!.nro_remito }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+        <div class="data-cell">
+          <div class="cell-label">Fecha remito</div>
+          @if (repuesto()?.fecha_remito) {
+          <div class="cell-value">{{ repuesto()!.fecha_remito | date:'dd/MM/yyyy' }}</div>
+          } @else {
+          <div class="cell-value--empty">—</div>
+          }
+        </div>
+
+      </div>
+    </div>
+    }
+  </div>
+
+  @if (repuesto()?.presupuesto_id) {
+  <div class="bg-white accordion-card">
+
+    <button type="button" (click)="togglePresupuesto()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-file-invoice section-icon"></i>
+        <span class="section-title">Presupuesto vinculado</span>
+      </div>
+      <i class="ti chevron-icon" [class]="openPresupuesto() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openPresupuesto()) {
+    <div class="section-body--padded">
+      <div class="cell-label">Número de presupuesto</div>
+      @if (presupuesto()) {
+      <button type="button" (click)="router.navigate(['/quotes', repuesto()!.presupuesto_id])"
+        class="inline-flex items-center gap-2 cursor-pointer border-0 bg-transparent presupuesto-btn">
+        <span class="presupuesto-number">#{{ presupuesto()!.numero_presupuesto }}</span>
+        <i class="ti ti-external-link ext-link-icon"></i>
+      </button>
+      } @else {
+      <div class="flex items-center gap-2">
+        <mat-spinner diameter="16"></mat-spinner>
+        <span class="loading-text">Cargando...</span>
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+
+  @if (repuesto()?.notas) {
+  <div class="bg-white accordion-card">
+
+    <button type="button" (click)="toggleNotas()"
+      class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+      <div class="flex items-center gap-3">
+        <i class="ti ti-notes section-icon"></i>
+        <span class="section-title">Notas</span>
+      </div>
+      <i class="ti chevron-icon" [class]="openNotas() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+    </button>
+
+    @if (openNotas()) {
+    <div class="section-body--padded">
+      <p class="notes-text">{{ repuesto()!.notas }}</p>
+    </div>
+    }
+  </div>
+  }
+
+  }
+
+</div>

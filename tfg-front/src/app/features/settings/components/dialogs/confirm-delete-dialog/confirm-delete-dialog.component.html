@@ -1,0 +1,25 @@
+<div class="confirm-modal">
+  <div class="confirm-icon-wrap flex items-center justify-center">
+    <i class="ti ti-trash"></i>
+  </div>
+
+  <h3 class="confirm-title">{{ data.title }}</h3>
+
+  <p class="confirm-text">
+    @if (data.entity) {
+      Estás por eliminar {{ data.entity.label }} <strong>{{ data.entity.name }}</strong>.
+    }
+    {{ data.message }}
+  </p>
+
+  <div class="confirm-footer">
+    <button (click)="cancel()"
+      class="btn-modal btn-modal-cancel hover:bg-gray-50 transition-colors cursor-pointer">
+      Cancelar
+    </button>
+    <button (click)="confirm()"
+      class="btn-modal btn-modal-danger inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+      <i class="ti ti-trash"></i> Eliminar
+    </button>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+<div class="section-card">
+  <button type="button" (click)="toggleOpen()" class="section-toggle">
+    <div class="section-toggle__left">
+      <i class="ti ti-hammer section-icon"></i>
+      <span class="section-title">Detalle de mano de obra</span>
+      <span class="section-badge section-badge--blue">{{ totalOperations() }} operaciones</span>
+      @if (readOnly()) {
+        <span class="section-badge section-badge--purple">Solo lectura · desde presupuesto</span>
+      }
+    </div>
+    <i class="ti section-chevron" [class]="open() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+  </button>
+
+  @if (open()) {
+    <div class="matrix-body">
+      @if (sectionsVisible().length === 0) {
+        <p class="empty-msg">No hay secciones de vehículo configuradas.</p>
+      }
+
+      @for (section of sectionsVisible(); track section.id) {
+        <div class="subsection-card">
+          <button type="button" (click)="toggleLaborSection(section.id)" class="subsection-header">
+            <div class="subsection-header__left">
+              <span class="subsection-name">{{ section.nombre }}</span>
+              @if (sectionMarkedCount(section) > 0) {
+                <span class="subsection-badge">{{ sectionMarkedCount(section) }}</span>
+              }
+            </div>
+            <i class="ti subsection-chevron"
+              [class]="isLaborSectionOpen(section.id) ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+          </button>
+
+          @if (isLaborSectionOpen(section.id)) {
+            <table class="matrix-table">
+              <thead>
+                <tr class="matrix-thead-row">
+                  <th class="matrix-th matrix-th--piece">Pieza</th>
+                  @if (!readOnly()) {
+                    <th class="matrix-th matrix-th--toggle"></th>
+                  }
+                  @for (tt of taskTypes(); track tt.id) {
+                    <th class="matrix-th matrix-th--type">{{ tt.abreviatura }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (pieza of section.piezas; track pieza.id) {
+                  @if (!readOnly() || piezaHasAnyMark(pieza.id)) {
+                    <tr class="matrix-row">
+                      <td class="matrix-td--piece">{{ pieza.nombre }}</td>
+                      @if (!readOnly()) {
+                        <td class="matrix-td--toggle">
+                          <button type="button" (click)="toggleRow(pieza.id)"
+                            class="cell-btn"
+                            [style.borderColor]="isRowFullyMarked(pieza.id) ? '#2563eb' : '#e2e8f0'"
+                            [style.background]="isRowFullyMarked(pieza.id) ? '#2563eb' : '#f8fafc'"
+                            appTooltip="Marcar / desmarcar toda la fila">
+                            <i class="ti ti-checks cell-icon"
+                              [style.color]="isRowFullyMarked(pieza.id) ? 'white' : '#cbd5e1'"></i>
+                          </button>
+                        </td>
+                      }
+                      @for (tt of taskTypes(); track tt.id) {
+                        <td class="matrix-td--cell">
+                          @if (readOnly()) {
+                            @if (isCellMarked(pieza.id, tt.id)) {
+                              <div class="cell-readonly-marked">
+                                <i class="ti ti-check cell-check-icon"></i>
+                              </div>
+                            } @else {
+                              <div class="cell-readonly-empty"></div>
+                            }
+                          } @else {
+                            <button type="button" (click)="toggleCell(pieza.id, tt.id)"
+                              class="cell-btn"
+                              [style.borderColor]="isCellMarked(pieza.id, tt.id) ? '#2563eb' : '#e2e8f0'"
+                              [style.background]="isCellMarked(pieza.id, tt.id) ? '#eff6ff' : '#f8fafc'">
+                              @if (isCellMarked(pieza.id, tt.id)) {
+                                <i class="ti ti-check cell-check-icon"></i>
+                              }
+                            </button>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

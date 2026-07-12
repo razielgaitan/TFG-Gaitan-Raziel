@@ -1,0 +1,35 @@
+<div class="dialog-container">
+
+  <div class="icon-circle mx-auto flex items-center justify-center">
+    <i class="ti ti-trash"></i>
+  </div>
+
+  <h3 class="dialog-title">¿Eliminar empleado?</h3>
+
+  <div class="dialog-body">
+    <p class="body-text">
+      Estás por eliminar a
+      <strong>{{ employee.nombre_completo | lowercase }}</strong>.
+    </p>
+    @if (deleteError()) {
+      <p class="error-text">{{ deleteError() }}</p>
+    }
+  </div>
+
+  <div class="dialog-footer">
+    <button (click)="close()" [disabled]="isDeleting()" class="btn-cancel">
+      Cancelar
+    </button>
+    <button (click)="executeDelete()" [disabled]="isDeleting()"
+      class="btn-delete inline-flex items-center justify-center gap-2">
+      @if (isDeleting()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        Eliminando...
+      } @else {
+        <i class="ti ti-trash"></i>
+        Eliminar
+      }
+    </button>
+  </div>
+
+</div>

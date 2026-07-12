@@ -1,0 +1,70 @@
+
+.search-bar {
+  .ti-search { font-size: 16px; color: #94a3b8; }
+  .ti-x      { font-size: 16px; }
+}
+.btn-clear i { font-size: 16px; }
+
+.th-cell-sortable { user-select: none; }
+
+.td-cell {
+  padding-top: 22px !important;
+  padding-bottom: 22px !important;
+}
+.mat-mdc-row:last-child .mat-mdc-cell { border-bottom: none !important; }
+
+.paginator-count {
+  font-size: 13px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.modal-overlay { background: rgba(15, 23, 42, 0.45); }
+
+.modal {
+  max-width: 440px;
+  border-radius: 16px;
+  padding: 36px 32px 28px 32px;
+}
+
+.modal-icon-circle {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  margin-bottom: 20px;
+
+  i { font-size: 28px; }
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+.modal-body {
+  font-size: 14px;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 28px 0;
+
+  strong { text-transform: capitalize; }
+}
+
+.modal-footer { display: flex; gap: 12px; }
+
+.btn-confirm {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  i { font-size: 16px; }
+}

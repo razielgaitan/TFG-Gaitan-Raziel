@@ -1,0 +1,124 @@
+<div class="dialog">
+
+  <div class="dialog-header">
+    <div>
+      <h2>Revisar tarea</h2>
+      <p>Revisá la evidencia y aprobá o rechazá el trabajo.</p>
+    </div>
+    <button class="btn-close" (click)="close()" [disabled]="loading()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="tarea-card">
+    <div class="tarea-card-main">
+      <span class="tarea-badge" [style.background]="colorTipo">{{ iniciales }}</span>
+      <div>
+        <p class="tarea-nombre">{{ data.tarea.tipo_tarea?.nombre ?? '—' }}</p>
+        <p class="tarea-pieza">
+          <i class="ti ti-tool"></i>
+          {{ data.tarea.pieza?.nombre ?? '—' }}
+          @if (data.tarea.pieza?.seccion?.nombre) { · {{ data.tarea.pieza!.seccion.nombre }} }
+        </p>
+      </div>
+    </div>
+    <div class="tarea-card-footer">
+      <div class="operario-info">
+        <i class="ti ti-user"></i>
+        <span class="label">Realizado por</span>
+        <span class="value">{{ data.tarea.operario?.nombre_completo ?? '—' }}</span>
+      </div>
+      @if (tiempoEjecucion) {
+        <div class="tiempo-info">
+          <i class="ti ti-clock"></i>
+          <span class="label">Duración:</span>
+          <span class="value">{{ tiempoEjecucion }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="field-block">
+    <p class="field-label">
+      <i class="ti ti-camera"></i>
+      Evidencia fotográfica
+      <span class="foto-count">({{ fotos.length }} {{ fotos.length === 1 ? 'foto' : 'fotos' }})</span>
+    </p>
+
+    @if (fotos.length === 0) {
+      <p class="fotos-empty">Sin evidencia fotográfica.</p>
+    } @else {
+      <div class="fotos-grid">
+        @for (url of fotos; track url) {
+          <div class="foto-thumb" (click)="verFoto(url)">
+            <img [src]="url">
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (data.tarea.descripcion) {
+    <div class="field-block">
+      <p class="field-label">
+        <i class="ti ti-notes"></i>
+        Comentario del operario
+      </p>
+      <div class="comentario-display">{{ data.tarea.descripcion }}</div>
+    </div>
+  }
+
+  @if (rechazando()) {
+    <div class="field-block">
+      <p class="field-label">
+        <i class="ti ti-alert-circle field-icon-red"></i>
+        Motivo de rechazo <span class="required">*</span>
+      </p>
+      <textarea class="motivo-textarea"
+                [(ngModel)]="motivoRechazo"
+                placeholder="Describí por qué se rechaza la tarea..."
+                rows="3"></textarea>
+    </div>
+  }
+
+  @if (!rechazando()) {
+    <div class="dialog-footer">
+      <button class="btn-reject" (click)="activarRechazo()" [disabled]="loading()">
+        <i class="ti ti-x"></i>
+        Rechazar
+      </button>
+      <button class="btn-approve" (click)="aprobar()" [disabled]="loading()">
+        @if (loading()) {
+          <div class="spinner"></div>
+          Aprobando...
+        } @else {
+          <i class="ti ti-check"></i>
+          Aprobar
+        }
+      </button>
+    </div>
+  } @else {
+    <div class="dialog-footer">
+      <button class="btn-cancel" (click)="cancelarRechazo()" [disabled]="loading()">Cancelar</button>
+      <button class="btn-confirm-reject" (click)="rechazar()" [disabled]="loading() || !motivoRechazo.trim()">
+        @if (loading()) {
+          <div class="spinner"></div>
+          Rechazando...
+        } @else {
+          <i class="ti ti-x"></i>
+          Confirmar rechazo
+        }
+      </button>
+    </div>
+  }
+
+</div>
+
+@if (fotoActiva()) {
+  <div class="lightbox" (click)="cerrarFoto()">
+    <img class="lightbox-img" [src]="fotoActiva()!">
+    <button class="btn-lightbox-close" (click)="cerrarFoto()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+}

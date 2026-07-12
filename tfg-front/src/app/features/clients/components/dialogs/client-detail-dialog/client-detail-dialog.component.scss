@@ -1,0 +1,101 @@
+.dialog-container { border-radius: 16px; width: 100%; }
+
+.dialog-header { padding: 28px 32px 20px; }
+
+
+.dialog-meta {
+  font-size: 13px;
+  color: #64748b;
+  margin: 4px 0 0;
+
+  .separator { margin: 0 6px; }
+}
+
+.btn-close { margin-top: 2px; }
+
+.section-body { padding: 0 32px 28px; }
+
+.section-header { margin-bottom: 14px; }
+
+.section-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+
+.btn-new-vehicle {
+  height: 38px;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+
+  .ti { font-size: 14px; }
+}
+
+.table-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+
+.loading-wrap  { padding: 40px; }
+.empty-wrap    { padding: 40px; text-align: center; }
+.empty-icon    { font-size: 36px; color: #cbd5e1; margin-bottom: 10px; }
+.empty-title   { font-size: 14px; font-weight: 500; color: #64748b; margin: 0; }
+
+.vehicle-table { width: 100%; border-collapse: collapse; }
+
+
+.th-cell {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 12px 20px;
+
+  &--center { text-align: center; }
+}
+
+.td-cell {
+  padding: 18px 20px;
+
+  &--center { text-align: center; white-space: nowrap; }
+}
+
+.cell-plate     { font-size: 14px; font-weight: 700; color: #1e293b; letter-spacing: 0.03em; }
+.cell-secondary { font-size: 14px; color: #64748b; }
+
+
+.modal-overlay { background: rgba(15, 23, 42, 0.45); }
+
+.modal-card {
+  max-width: 400px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 32px 28px 24px;
+  margin: 0 16px;
+}
+
+.modal-icon-wrap {
+  height: 64px;
+  width: 64px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  margin-bottom: 16px;
+
+  .ti { font-size: 24px; color: #dc2626; }
+}
+
+.modal-title   { font-size: 18px; font-weight: 700; color: #1e293b; text-align: center; margin: 0 0 8px; }
+.modal-text    { font-size: 14px; color: #1e293b; text-align: center; margin: 0 0 4px; }
+.modal-warning { font-size: 14px; color: #64748b; text-align: center; margin: 0 0 24px; }
+.modal-error   { font-size: 13px; color: #dc2626; text-align: center; margin: -12px 0 16px; }
+
+.modal-actions { display: flex; gap: 12px; }
+
+.btn-modal {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+
+  &--cancel { border: 1.5px solid #e2e8f0; background: white; color: #374151; }
+  &--delete { background: #dc2626; color: white; border: none; .ti { font-size: 16px; } }
+}

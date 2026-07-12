@@ -1,0 +1,55 @@
+.modal-overlay { background: rgba(15, 23, 42, 0.45); }
+
+.modal-box {
+  max-width: 440px;
+  border-radius: 16px;
+  padding: 36px 32px 28px;
+}
+
+.modal-icon-wrap {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  margin-bottom: 20px;
+}
+
+.modal-icon { font-size: 28px; color: #dc2626; }
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.modal-body { text-align: center; margin-bottom: 28px; }
+
+.modal-confirm-text { font-size: 14px; color: #1e293b; margin: 0 0 4px; }
+.modal-error-text   { font-size: 13px; color: #dc2626; margin: 12px 0 0; }
+
+.modal-footer { display: flex; gap: 12px; }
+
+
+.btn-confirm-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  i { font-size: 16px; }
+  &:hover:not(:disabled) { background: #b91c1c; }
+  &:disabled { opacity: 0.6; }
+}

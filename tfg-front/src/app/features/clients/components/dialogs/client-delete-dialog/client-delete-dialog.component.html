@@ -1,0 +1,55 @@
+<div class="modal-card">
+
+  @if (deleteBlockedByOrders()) {
+
+    <div class="modal-icon-wrap modal-icon-wrap--warning mx-auto flex items-center justify-center">
+      <i class="ti ti-alert-triangle"></i>
+    </div>
+    <h3 class="modal-title">No se puede eliminar</h3>
+    <div class="modal-body">
+      <p class="modal-text">
+        <strong class="capitalize">{{ client.nombre_completo | lowercase }}</strong> tiene órdenes de trabajo activas.
+      </p>
+      <p class="modal-subtext">
+        Solo podés eliminar un cliente cuando todas sus órdenes están finalizadas o canceladas.
+      </p>
+    </div>
+    <button (click)="cancel()"
+      class="btn-modal btn-modal--cancel w-full inline-flex items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer">
+      Entendido
+    </button>
+
+  } @else {
+
+    <div class="modal-icon-wrap modal-icon-wrap--danger mx-auto flex items-center justify-center">
+      <i class="ti ti-trash"></i>
+    </div>
+    <h3 class="modal-title">¿Eliminar cliente?</h3>
+    <div class="modal-body">
+      <p class="modal-text">
+        Estás por eliminar a <strong class="capitalize">{{ client.nombre_completo | lowercase }}</strong>.
+      </p>
+      @if (deleteError()) {
+        <p class="modal-error">{{ deleteError() }}</p>
+      }
+    </div>
+    <div class="modal-actions">
+      <button (click)="cancel()" [disabled]="isDeleting()"
+        class="btn-modal btn-modal--cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button (click)="executeDelete()" [disabled]="isDeleting()"
+        class="btn-modal btn-modal--delete inline-flex items-center justify-center gap-2 hover:bg-red-700 disabled:opacity-60 transition-colors cursor-pointer">
+        @if (isDeleting()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Eliminando...
+        } @else {
+          <i class="ti ti-trash"></i>
+          Eliminar
+        }
+      </button>
+    </div>
+
+  }
+
+</div>

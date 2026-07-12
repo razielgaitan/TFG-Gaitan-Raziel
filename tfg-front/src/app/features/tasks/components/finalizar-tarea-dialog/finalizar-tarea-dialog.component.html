@@ -1,0 +1,85 @@
+<div class="dialog">
+
+  <div class="dialog-header">
+    <div>
+      <h2>Finalizar tarea</h2>
+      <p>Adjuntá evidencia del trabajo realizado para enviarlo a revisión.</p>
+    </div>
+    <button class="btn-close" (click)="close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="tarea-card">
+    <span class="tarea-badge" [style.background]="colorTipo">{{ iniciales }}</span>
+    <div>
+      <p class="tarea-nombre">{{ data.tarea.tipo_tarea?.nombre ?? '—' }}</p>
+      <p class="tarea-pieza">
+        <i class="ti ti-tool"></i>
+        {{ data.tarea.pieza?.nombre ?? '—' }}
+        @if (data.tarea.pieza?.seccion?.nombre) {
+          · {{ data.tarea.pieza!.seccion.nombre }}
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="field-block">
+    <p class="field-label">
+      <i class="ti ti-camera"></i>
+      Evidencia fotográfica <span class="required">*</span>
+    </p>
+
+    <div class="foto-dropzone" (click)="abrirSelector()">
+      <i class="ti ti-cloud-upload"></i>
+      <p class="dropzone-title">Tomá una foto o subí desde la galería</p>
+      <p class="dropzone-sub">Podés adjuntar <span>varias fotos</span> del trabajo realizado</p>
+    </div>
+
+    <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)">
+
+    @if (previews().length > 0) {
+      <div class="previews-grid">
+        @for (preview of previews(); track $index; let i = $index) {
+          <div class="preview-item">
+            <img class="preview-img" [src]="preview">
+            <button class="btn-remove-preview" (click)="eliminarFoto(i)">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <p class="foto-hint">
+      <i class="ti ti-info-circle"></i>
+      Al menos una foto es requerida para enviar a revisión
+    </p>
+  </div>
+
+  <div class="field-block field-block--last">
+    <p class="field-label">
+      <i class="ti ti-notes"></i>
+      Comentario <span class="optional">(opcional)</span>
+    </p>
+    <textarea class="comentario-textarea"
+              [(ngModel)]="comentario"
+              placeholder="Describí brevemente el trabajo realizado, materiales usados o cualquier detalle relevante para el supervisor..."
+              rows="4"></textarea>
+  </div>
+
+  <div class="dialog-footer">
+    <button class="btn-cancel" (click)="close()" [disabled]="loading()">Cancelar</button>
+    <button class="btn-submit" (click)="enviar()" [disabled]="loading() || fotos().length === 0">
+      @if (loading()) {
+        <div class="spinner"></div>
+        Enviando...
+      } @else {
+        <i class="ti ti-send"></i>
+
+        Enviar a revisión
+      }
+    </button>
+  </div>
+
+</div>

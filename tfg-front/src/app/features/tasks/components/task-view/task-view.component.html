@@ -1,0 +1,224 @@
+<div class="page">
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+    </div>
+  }
+
+  @else if (error()) {
+    <div class="error-state">
+      <i class="ti ti-file-x"></i>
+      <p class="error-title">Orden no encontrada</p>
+      <p class="error-sub">Verificá el enlace o escaneá el código QR nuevamente.</p>
+    </div>
+  }
+
+  @else if (orden()) {
+    @let o = orden()!;
+    <div class="content">
+
+      <div class="order-header">
+        <div class="header-row">
+          <div>
+            <div class="title-row">
+              <span class="patente">{{ o.vehiculo.patente }}</span>
+              <h1 class="car-title">{{ o.vehiculo.marca }} {{ o.vehiculo.modelo }}</h1>
+            </div>
+            <div class="meta-row">
+              @if (o.vehiculo.color) {
+                <span class="meta-item">
+                  <i class="ti ti-palette"></i>
+                  {{ o.vehiculo.color }}
+                </span>
+              }
+              @if (o.compania_seguro) {
+                <span class="meta-item">
+                  <i class="ti ti-building"></i>
+                  {{ o.compania_seguro }}
+                </span>
+              }
+              <span class="meta-item">
+                <i class="ti ti-calendar"></i>
+                {{ o.fecha_creacion | date:'dd/MM/yyyy' }}
+              </span>
+            </div>
+          </div>
+          @if (puedeAvanzarEtapa()) {
+            <button class="btn-avanzar" (click)="abrirAvanzarEtapa()">
+              <i class="ti ti-arrow-right"></i>
+              Avanzar etapa
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (grupos().length === 0) {
+        <div class="empty-tasks">Esta orden no tiene tareas asignadas.</div>
+      }
+
+      <div class="sections-list">
+        @for (grupo of grupos(); track grupo.seccion.id) {
+          <div class="section-card">
+
+            <div class="section-header">
+              <i class="ti ti-car"></i>
+              <span class="section-name">{{ grupo.seccion.nombre }}</span>
+              <span class="count-badge">{{ grupo.tareas.length }}</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo de tarea</th>
+                    <th>Pieza</th>
+                    <th>Etapa</th>
+                    <th>Estado</th>
+                    <th>Realiza</th>
+                    <th>Revisa</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (tarea of grupo.tareas; track tarea.id) {
+                    <tr class="task-row">
+                      <td>{{ tarea.tipo_tarea?.nombre ?? '—' }}</td>
+                      <td>{{ tarea.pieza?.nombre ?? '—' }}</td>
+                      <td class="td-secondary td-nowrap">{{ etapaNombre(tarea.tipo_tarea?.etapa_id ?? null) }}</td>
+                      <td>
+                        <span class="estado-badge" [ngStyle]="estadoStyle(tarea.estado)">
+                          {{ estadoLabel(tarea.estado) }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="op-wrap">
+                          <button class="op-trigger"
+                                  [class.op-trigger--unassigned]="!tarea.operario"
+                                  [class.op-trigger--disabled]="!puedeAsignarOperario(tarea)"
+                                  (click)="puedeAsignarOperario(tarea) && toggleDropdown(tarea.id, $event)">
+                            <span>{{ tarea.operario?.nombre_completo ?? 'Sin asignar' }}</span>
+                            @if (saving() === tarea.id) {
+                              <div class="spinner-sm"></div>
+                            } @else if (puedeAsignarOperario(tarea)) {
+                              <i class="ti ti-chevron-down op-chevron"
+                                 [class.rotated]="dropdownOpen() === tarea.id"></i>
+                            }
+                          </button>
+
+                          @if (dropdownOpen() === tarea.id) {
+                            <div class="op-dropdown" (click)="$event.stopPropagation()">
+                              <div class="op-dropdown-scroll">
+                                <button class="op-option op-option--empty"
+                                        (click)="asignarOperario(tarea, null, $event)">
+                                  Sin asignar
+                                </button>
+                                @for (op of operarios(); track op.id) {
+                                  <button class="op-option"
+                                          (click)="asignarOperario(tarea, op, $event)">
+                                    {{ op.nombre_completo }}
+                                  </button>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </td>
+                      <td class="td-secondary">{{ tarea.revisado_por?.nombre_completo ?? '—' }}</td>
+                      <td>
+                        @if (saving() === tarea.id) {
+                          <div class="spinner-sm spinner-centered"></div>
+                        } @else {
+                          @if (puedeEjecutarTarea(tarea)) {
+                            <button class="btn-action btn-action--blue"
+                                    appTooltip="Iniciar tarea"
+                                    (click)="ejecutarTarea(tarea)">
+                              <i class="ti ti-player-play"></i>
+                            </button>
+                          }
+                          @if (puedeFinalizarTarea(tarea)) {
+                            <button class="btn-action btn-action--green"
+                                    appTooltip="Enviar a revisión"
+                                    (click)="abrirFinalizarTarea(tarea)">
+                              <i class="ti ti-circle-check"></i>
+                            </button>
+                          }
+                          @if (puedeRevisarTarea(tarea)) {
+                            <button class="btn-action btn-action--purple"
+                                    appTooltip="Revisar tarea"
+                                    (click)="abrirRevisarTarea(tarea)">
+                              <i class="ti ti-eye-check"></i>
+                            </button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <div class="repuestos-card">
+
+        <div class="section-header">
+          <i class="ti ti-tools"></i>
+          <span class="section-name">Repuestos</span>
+          <span class="count-badge">{{ repuestos().length }}</span>
+        </div>
+
+        @if (repuestos().length === 0) {
+          <div class="empty-repuestos">No hay repuestos registrados para esta orden.</div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Descripción</th>
+                  <th>Marca</th>
+                  <th class="td-center">Cantidad</th>
+                  <th>Proveedor</th>
+                  <th class="td-center">Estado</th>
+                  <th class="td-center">Bloqueante</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (rep of repuestos(); track rep.id) {
+                  <tr class="task-row">
+                    <td>
+                      {{ rep.descripcion }}
+                      @if (rep.nro_repuesto) {
+                        <span class="part-number">· {{ rep.nro_repuesto }}</span>
+                      }
+                    </td>
+                    <td class="td-secondary">{{ rep.marca || '—' }}</td>
+                    <td class="td-center">{{ rep.cantidad }}</td>
+                    <td class="td-secondary">{{ rep.proveedor || '—' }}</td>
+                    <td class="td-center">
+                      <span class="repuesto-estado-badge" [ngStyle]="repuestoEstadoStyle(rep.estado)">
+                        {{ partStatusLabels[rep.estado] || rep.estado }}
+                      </span>
+                    </td>
+                    <td class="td-center">
+                      @if (rep.es_bloqueante) {
+                        <span class="badge-bloqueante">Sí</span>
+                      } @else {
+                        <span class="bloqueante-dash">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+      </div>
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,113 @@
+
+.section-card {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.section-card-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.section-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.section-card-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 2px 0 0 0;
+}
+
+.btn-add {
+  height: 40px;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+
+  i { font-size: 16px; }
+}
+
+.loading-text {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead tr {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.05em;
+
+    &.th-first  { padding-left: 24px; }
+    &.th-right  { padding-right: 24px; text-align: right; white-space: nowrap; }
+    &.th-center { text-align: center; }
+    &.th-w72    { width: 72px; }
+    &.th-w100   { width: 100px; }
+    &.th-w130   { width: 130px; }
+    &.th-w140   { width: 140px; }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  td {
+    padding: 16px 16px;
+
+    &.td-first  { padding-left: 24px; }
+    &.td-right  { padding-right: 24px; text-align: right; white-space: nowrap; }
+    &.td-center { text-align: center; }
+  }
+}
+
+.cell-order     { font-size: 14px; color: #64748b; font-weight: 500; }
+.cell-primary   { font-size: 14px; color: #1e293b; }
+.cell-bold      { font-size: 14px; font-weight: 500; color: #1e293b; }
+.cell-secondary { font-size: 14px; color: #64748b; }
+.cell-null      { font-size: 13px; color: #cbd5e1; }
+
+.color-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.badge {
+  &.badge-yes      { background: #f0fdf4; color: #16a34a; }
+  &.badge-no       { background: #f1f5f9; color: #94a3b8; }
+  &.badge-active   { background: #f0fdf4; color: #16a34a; }
+  &.badge-inactive { background: #f1f5f9; color: #94a3b8; }
+}
+
+.btn-icon {
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+
+  i { font-size: 18px; }
+
+  &.btn-icon-nav    { color: #64748b; }
+  &.btn-icon-edit   { color: #2563eb; }
+  &.btn-icon-delete { color: #ef4444; }
+}
+

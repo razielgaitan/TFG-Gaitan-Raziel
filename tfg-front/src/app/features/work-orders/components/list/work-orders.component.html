@@ -1,0 +1,448 @@
+<div class="flex flex-col gap-5">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="page-title">Órdenes de Trabajo</h1>
+      <p class="page-subtitle">Gestión y seguimiento de todas las órdenes</p>
+    </div>
+    <div class="flex items-center gap-3">
+
+      @if (viewMode() === 'list') {
+        <button (click)="toggleView('kanban')"
+          class="btn-toggle inline-flex items-center gap-2 transition-colors cursor-pointer">
+          <i class="ti ti-layout-kanban"></i>
+          Ver tablero
+        </button>
+      } @else {
+        <button (click)="toggleView('list')"
+          class="btn-toggle inline-flex items-center gap-2 transition-colors cursor-pointer">
+          <i class="ti ti-list"></i>
+          Ver listado
+        </button>
+      }
+
+      <button (click)="openCreateDialog()"
+        class="btn-new inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+        <i class="ti ti-plus"></i>
+        Nueva orden
+      </button>
+
+    </div>
+  </div>
+
+  @if (viewMode() === 'list') {
+    <div class="flex items-center gap-3">
+
+      <div class="search-bar flex-1 flex items-center gap-2 bg-white focus-within:border-blue-500 transition-colors">
+        <i class="ti ti-search search-icon flex-shrink-0"></i>
+        <input type="text" (input)="applyFilter($event)" placeholder="Buscar por N° orden, patente o cliente..." #searchInput
+          class="flex-1 border-none outline-none focus:ring-0 p-0">
+        @if (searchQuery()) {
+          <button (click)="clearSearch(searchInput)"
+            class="clear-btn flex text-gray-400 hover:text-gray-600 cursor-pointer transition-colors border-0 outline-none bg-transparent">
+            <i class="ti ti-x"></i>
+          </button>
+        }
+      </div>
+
+      <div class="filter-wrap">
+        <button
+          (click)="openStatusDropdown()"
+          (blur)="closeStatusDropdown()"
+          class="filter-btn inline-flex items-center gap-2 bg-white cursor-pointer transition-colors"
+          [style.color]="_statusFilter() !== 'all' ? '#2563eb' : '#64748b'"
+          [style.borderColor]="_statusFilter() !== 'all' ? '#2563eb' : '#e2e8f0'">
+          <i class="ti ti-filter filter-icon"></i>
+          {{ getCurrentStatusLabel() }}
+          <i class="ti ti-chevron-down chevron"></i>
+        </button>
+        @if (showStatusDropdown()) {
+          <div class="dropdown-list dropdown-list--status">
+            @for (opt of statusOptions(); track opt.value) {
+              <button
+                (mousedown)="setStatusFilter(opt.value)"
+                class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                [style.color]="_statusFilter() === opt.value ? '#2563eb' : '#1e293b'"
+                [style.fontWeight]="_statusFilter() === opt.value ? '600' : '400'">
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="filter-wrap">
+        <button
+          (click)="openPriorityDropdown()"
+          (blur)="closePriorityDropdown()"
+          class="filter-btn inline-flex items-center gap-2 bg-white cursor-pointer transition-colors"
+          [style.color]="_priorityFilter() !== 'all' ? '#2563eb' : '#64748b'"
+          [style.borderColor]="_priorityFilter() !== 'all' ? '#2563eb' : '#e2e8f0'">
+          <i class="ti ti-alert-triangle filter-icon"></i>
+          {{ getCurrentPriorityLabel() }}
+          <i class="ti ti-chevron-down chevron"></i>
+        </button>
+        @if (showPriorityDropdown()) {
+          <div class="dropdown-list dropdown-list--priority">
+            @for (opt of priorityOptions; track opt.value) {
+              <button
+                (mousedown)="setPriorityFilter(opt.value)"
+                class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                [style.color]="_priorityFilter() === opt.value ? '#2563eb' : '#1e293b'"
+                [style.fontWeight]="_priorityFilter() === opt.value ? '600' : '400'">
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  }
+
+  @if (viewMode() === 'list') {
+
+    <div class="table-card bg-white overflow-hidden">
+
+      @if (isLoading()) {
+        <div class="flex justify-center items-center py-20">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+
+      } @else if (filteredSortedOrders().length === 0) {
+        <div class="flex flex-col items-center justify-center py-20 text-center">
+          <i class="ti ti-file-off empty-icon mb-3"></i>
+          <p class="empty-title">No se encontraron órdenes</p>
+          <p class="empty-subtitle">Intentá con otros filtros o creá una nueva orden.</p>
+        </div>
+
+      } @else {
+
+        <div class="table-wrap">
+          <table mat-table [dataSource]="paginatedOrders()" class="orders-table w-full">
+
+            <ng-container matColumnDef="numero_orden">
+              <th mat-header-cell *matHeaderCellDef
+                class="!pl-6 !border-b cursor-pointer select-none mat-column-numero_orden"
+                (click)="sortBy('numero_orden')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('numero_orden') ? '#2563eb' : '#64748b'">
+                  N° ORDEN
+                  <i class="ti sort-icon" [class]="sortIconForCol('numero_orden')"
+                    [style.color]="isSortActive('numero_orden') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!pl-6 !border-b">
+                <div class="flex flex-col gap-0.5">
+                  <span class="order-num">
+                    {{ order.numero_orden ? '#' + order.numero_orden : ('OT-' + order.id.substring(0, 6).toUpperCase()) }}
+                  </span>
+                  @if (order.fecha_estimada_entrega) {
+                    <span class="delivery-date" [appTooltip]="getDeliveryTooltip(order)"
+                      [style.color]="getDeliveryUrgency(order) === 'overdue' ? '#dc2626' :
+                                     getDeliveryUrgency(order) === 'urgent'  ? '#b45309' : '#94a3b8'">
+                      <i class="ti" [class]="getDeliveryUrgency(order) === 'overdue' ? 'ti-alert-circle' :
+                               getDeliveryUrgency(order) === 'urgent'  ? 'ti-clock' : 'ti-calendar'"></i>
+                      EP {{ parseLocalDate(order.fecha_estimada_entrega) | date:'dd/MM/yy' }}
+                    </span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="vehicle">
+              <th mat-header-cell *matHeaderCellDef
+                class="!border-b cursor-pointer select-none"
+                (click)="sortBy('vehicle')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('vehicle') ? '#2563eb' : '#64748b'">
+                  VEHÍCULO
+                  <i class="ti sort-icon" [class]="sortIconForCol('vehicle')"
+                    [style.color]="isSortActive('vehicle') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                <div class="flex flex-col gap-0.5">
+                  <span class="plate-badge">{{ order.vehiculo.patente | uppercase }}</span>
+                  @if (order.vehiculo.marca || order.vehiculo.modelo) {
+                    <span class="vehicle-model">{{ order.vehiculo.marca }} {{ order.vehiculo.modelo }}</span>
+                  }
+                  @if (order.ubicacion_actual) {
+                    <span class="location-badge">
+                      <i class="ti ti-map-pin"></i>
+                      {{ order.ubicacion_actual.nombre }}
+                    </span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="client">
+              <th mat-header-cell *matHeaderCellDef
+                class="!border-b cursor-pointer select-none"
+                (click)="sortBy('client')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('client') ? '#2563eb' : '#64748b'">
+                  CLIENTE
+                  <i class="ti sort-icon" [class]="sortIconForCol('client')"
+                    [style.color]="isSortActive('client') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                <div class="flex flex-col gap-0.5">
+                  <span class="client-name">{{ order.vehiculo.cliente?.nombre_completo || '—' }}</span>
+                  @if (order.vehiculo.cliente?.telefono) {
+                    <span class="client-phone">{{ order.vehiculo.cliente.telefono }}</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="insurance">
+              <th mat-header-cell *matHeaderCellDef class="!border-b">COMPAÑÍA</th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                @if (order.es_siniestro && order.compania_seguro) {
+                  <div class="flex flex-col gap-0.5">
+                    <span class="insurance-name">{{ order.compania_seguro }}</span>
+                    @if (order.numero_siniestro) {
+                      <span class="claim-num">Nro. {{ order.numero_siniestro }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="cell-empty">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef
+                class="!border-b cursor-pointer select-none"
+                (click)="sortBy('status')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('status') ? '#2563eb' : '#64748b'">
+                  ESTADO
+                  <i class="ti sort-icon" [class]="sortIconForCol('status')"
+                    [style.color]="isSortActive('status') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                @if (order.estado) {
+                  <span class="badge" [style]="getStatusInlineStyle(order.estado)">
+                    {{ getStatusLabel(order.estado) }}
+                  </span>
+                } @else {
+                  <span class="cell-empty">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="priority">
+              <th mat-header-cell *matHeaderCellDef
+                class="!border-b cursor-pointer select-none"
+                (click)="sortBy('priority')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('priority') ? '#2563eb' : '#64748b'">
+                  PRIORIDAD
+                  <i class="ti sort-icon" [class]="sortIconForCol('priority')"
+                    [style.color]="isSortActive('priority') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                @if (order.prioridad) {
+                  <span class="badge" [class]="getPriorityClasses(order.prioridad)">
+                    {{ getPriorityLabel(order.prioridad) }}
+                  </span>
+                } @else {
+                  <span class="cell-empty">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="stage">
+              <th mat-header-cell *matHeaderCellDef
+                class="!border-b cursor-pointer select-none"
+                (click)="sortBy('stage')">
+                <span class="inline-flex items-center gap-1"
+                  [style.color]="isSortActive('stage') ? '#2563eb' : '#64748b'">
+                  ETAPA ACTUAL
+                  <i class="ti sort-icon" [class]="sortIconForCol('stage')"
+                    [style.color]="isSortActive('stage') ? '#2563eb' : '#cbd5e1'"></i>
+                </span>
+              </th>
+              <td mat-cell *matCellDef="let order" class="!border-b">
+                @if (order.etapa_actual) {
+                  <span class="badge"
+                    [ngStyle]="{
+                      'color': order.etapa_actual.color || '#6b7280',
+                      'border-color': (order.etapa_actual.color || '#6b7280') + '55',
+                      'background-color': (order.etapa_actual.color || '#6b7280') + '18'
+                    }">
+                    {{ order.etapa_actual.nombre }}
+                  </span>
+                } @else {
+                  <span class="cell-empty">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="!pr-6 !text-center !border-b">
+                ACCIONES
+              </th>
+              <td mat-cell *matCellDef="let order" class="actions-cell !border-b" (click)="$event.stopPropagation()">
+                <div class="flex items-center justify-center gap-3">
+
+                  @if (order.estado !== 'cancelado') {
+                    <button (click)="printQR(order.id)"
+                      appTooltip="Hoja de ruta"
+                      [disabled]="isPrinting() === order.id"
+                      class="action-btn action-btn--blue border-0 outline-none bg-transparent cursor-pointer transition-colors"
+                      [style.opacity]="isPrinting() === order.id ? '0.4' : '1'">
+                      @if (isPrinting() === order.id) {
+                        <mat-spinner diameter="16"></mat-spinner>
+                      } @else {
+                        <i class="ti ti-qrcode"></i>
+                      }
+                    </button>
+
+                    @if (canPrintAdminSheet()) {
+                      <button (click)="printAdminSheet(order.id)"
+                        appTooltip="Hoja administrativa"
+                        [disabled]="isPrintingAdmin() === order.id"
+                        class="action-btn action-btn--purple border-0 outline-none bg-transparent cursor-pointer transition-colors"
+                        [style.opacity]="isPrintingAdmin() === order.id ? '0.4' : '1'">
+                        @if (isPrintingAdmin() === order.id) {
+                          <mat-spinner diameter="16"></mat-spinner>
+                        } @else {
+                          <i class="ti ti-file-text"></i>
+                        }
+                      </button>
+                    }
+
+                    <button (click)="openEditPage(order)"
+                      [appTooltip]="canEditOrder(order) ? 'Editar orden' : 'No se puede editar una orden finalizada o cancelada'"
+                      [disabled]="!canEditOrder(order)"
+                      class="action-btn border-0 outline-none bg-transparent transition-colors"
+                      [style.cursor]="canEditOrder(order) ? 'pointer' : 'default'"
+                      [style.color]="canEditOrder(order) ? '#2563eb' : '#94a3b8'"
+                      [style.opacity]="canEditOrder(order) ? '1' : '0.4'">
+                      <i class="ti ti-pencil"></i>
+                    </button>
+
+                    @if (canCancelOrder(order)) {
+                      <button (click)="cancelOrder(order)"
+                        appTooltip="Cancelar orden"
+                        [disabled]="isCancelling() === order.id"
+                        class="action-btn action-btn--red border-0 outline-none bg-transparent cursor-pointer transition-colors">
+                        @if (isCancelling() === order.id) {
+                          <span class="spinning"><i class="ti ti-loader-2"></i></span>
+                        } @else {
+                          <i class="ti ti-x"></i>
+                        }
+                      </button>
+                    }
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+              class="transition-colors"
+              (click)="openDetailPage(row)"
+              [style.background]="row.estado === 'cancelado' ? '#fff1f2' : 'transparent'">
+            </tr>
+
+          </table>
+        </div>
+
+        <div class="pagination flex items-center justify-between flex-wrap gap-3">
+
+          <div class="flex items-center gap-2">
+            <span class="pagination-label">Filas por página:</span>
+            <div class="limit-wrap">
+              <button
+                (click)="openLimitDropdown()"
+                (blur)="closeLimitDropdown()"
+                class="limit-btn inline-flex items-center gap-1 cursor-pointer">
+                {{ _limit() }}
+                <i class="ti ti-chevron-down"></i>
+              </button>
+              @if (showLimitDropdown()) {
+                <div class="limit-dropdown">
+                  @for (opt of limitOptions; track opt) {
+                    <button
+                      (mousedown)="changeLimit(opt)"
+                      class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                      [style.color]="_limit() === opt ? '#2563eb' : '#1e293b'"
+                      [style.fontWeight]="_limit() === opt ? '600' : '400'">
+                      {{ opt }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <span class="pagination-label">
+            Mostrando {{ fromItem() }}–{{ toItem() }} de {{ _total() }} órdenes
+          </span>
+
+          <div class="flex items-center gap-1">
+            <button
+              (click)="changePage(_page() - 1)"
+              [disabled]="_page() <= 1"
+              class="page-nav-btn inline-flex items-center justify-center cursor-pointer transition-colors"
+              [style.opacity]="_page() <= 1 ? '0.4' : '1'"
+              [style.cursor]="_page() <= 1 ? 'not-allowed' : 'pointer'">
+              <i class="ti ti-chevron-left"></i>
+            </button>
+
+            @for (p of pageNumbers(); track p) {
+              <button
+                (click)="changePage(p)"
+                class="page-btn inline-flex items-center justify-center cursor-pointer transition-colors"
+                [style.background]="_page() === p ? '#2563eb' : 'transparent'"
+                [style.color]="_page() === p ? 'white' : '#374151'"
+                [style.fontWeight]="_page() === p ? '600' : '400'">
+                {{ p }}
+              </button>
+            }
+
+            <button
+              (click)="changePage(_page() + 1)"
+              [disabled]="_page() >= _totalPages()"
+              class="page-nav-btn inline-flex items-center justify-center cursor-pointer transition-colors"
+              [style.opacity]="_page() >= _totalPages() ? '0.4' : '1'"
+              [style.cursor]="_page() >= _totalPages() ? 'not-allowed' : 'pointer'">
+              <i class="ti ti-chevron-right"></i>
+            </button>
+          </div>
+
+        </div>
+      }
+
+    </div>
+
+  }
+
+  @else if (viewMode() === 'kanban') {
+    <div class="kanban-wrap">
+      @if (isLoadingKanban()) {
+        <div class="flex flex-col justify-center items-center h-full gap-3">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p class="kanban-loading-text">Cargando tablero...</p>
+        </div>
+      } @else {
+        <app-kanban-board
+          [columns]="kanbanColumns()"
+          [validatingOrderId]="isValidatingMove()"
+          (stageChange)="onStageChange($event)"
+          (cardClick)="openHistory($event)"
+          (finalizeClick)="onFinalizeClick($event)">
+        </app-kanban-board>
+      }
+    </div>
+  }
+
+</div>

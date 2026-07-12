@@ -1,0 +1,163 @@
+@use './app/common/styles/shared' as *;
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background-color: #f3f4f6; }
+
+.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-option.mat-mdc-option-active {
+  background-color: #eff6ff !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background-color: #dbeafe !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  
+  .font-bold {
+    color: #1e40af !important;
+  }
+
+  .text-gray-600,
+  .text-gray-400,
+  .text-gray-500,
+  .text-xs {
+    color: #3b82f6 !important;
+  }
+  
+  .mat-pseudo-checkbox-checked {
+    background-color: #1e40af !important;
+    border-color: #1e40af !important;
+  }
+}
+
+:root {
+  --mat-select-panel-background-color: white;
+  --mat-select-panel-border-color: #a8c5ff;
+}
+
+mat-button-toggle-group {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+mat-button-toggle {
+  background-color: transparent !important;
+  color: #6b7280 !important;
+  border: none !important;
+  border-radius: 0.5rem !important;
+  transition: all 0.2s ease-in-out;
+  
+  .mat-button-toggle-label-content {
+    line-height: 40px !important;
+    padding: 0 16px !important;
+  }
+}
+
+mat-button-toggle.mat-button-toggle-checked {
+  background-color: #ffffff !important;
+  color: #2563eb !important;
+  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.05) !important;
+  font-weight: 600;
+}
+
+mat-button-toggle-group {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #f3f4f6 !important;
+  padding: 4px !important;
+  border-radius: 0.75rem !important;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid {
+  
+  .mdc-floating-label {
+    color: #dc2626 !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #dc2626 !important;
+    border-width: 1px !important;
+  }
+
+  .mat-mdc-form-field-icon-suffix,
+  .mat-mdc-form-field-icon-prefix {
+    color: #dc2626 !important;
+  }
+}
+
+:root {
+  --mdc-plain-tooltip-container-color: #2563eb;
+  --mdc-plain-tooltip-supporting-text-color: #ffffff;
+}
+
+.snack-success .mdc-snackbar__surface,
+.success-snackbar .mdc-snackbar__surface {
+  background-color: #16a34a !important;
+}
+.snack-success .mdc-snackbar__label,
+.snack-success .mat-mdc-button.mat-mdc-snack-bar-action,
+.success-snackbar .mdc-snackbar__label,
+.success-snackbar .mat-mdc-button.mat-mdc-snack-bar-action {
+  color: white !important;
+}
+
+.snack-error .mdc-snackbar__surface,
+.error-snackbar .mdc-snackbar__surface {
+  background-color: #ef4444 !important;
+}
+.snack-error .mdc-snackbar__label,
+.snack-error .mat-mdc-button.mat-mdc-snack-bar-action,
+.error-snackbar .mdc-snackbar__label,
+.error-snackbar .mat-mdc-button.mat-mdc-snack-bar-action {
+  color: white !important;
+}
+
+.mat-datepicker-content {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05) !important;
+  border-radius: 1rem !important;
+  border: 1px solid #e5e7eb !important;
+
+  --mat-datepicker-calendar-date-selected-state-background-color: #1e40af;
+  
+  --mat-datepicker-calendar-date-selected-state-text-color: white;
+
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: #1e40af;
+  --mat-datepicker-calendar-date-today-outline-color: #1e40af;
+
+  --mat-datepicker-calendar-date-hover-state-background-color: #eff6ff;
+
+  .mat-calendar-body-selected {
+    background-color: #1e40af; 
+  }
+  
+  .mat-calendar-period-button {
+    color: #1e40af;
+    font-weight: bold;
+  }
+  
+  .mat-calendar-previous-button,
+  .mat-calendar-next-button {
+    color: #3b82f6;
+  }
+}
+
+
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.bg-transparent .mat-mdc-dialog-surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}

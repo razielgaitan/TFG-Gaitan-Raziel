@@ -1,0 +1,45 @@
+<div class="dialog-wrap">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">Cancelar turno</h2>
+      <p class="dialog-subtitle">
+        {{ appt.vehiculo.patente }} —
+        {{ appt.vehiculo.marca }} {{ appt.vehiculo.modelo }}
+      </p>
+    </div>
+    <button type="button" class="close-btn" (click)="close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <div class="field-group">
+      <label class="field-label">
+        Motivo de cancelación <span class="optional-mark">(opcional)</span>
+      </label>
+      <div class="textarea-wrap">
+        <i class="ti ti-notes field-icon"></i>
+        <textarea rows="3" placeholder="Motivo..."
+          [value]="cancelObs()"
+          (input)="cancelObs.set($any($event.target).value)">
+        </textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-back" (click)="close()">Volver</button>
+    <button type="button" class="btn-danger"
+      (click)="cancel()"
+      [disabled]="isCancelling()">
+      @if (isCancelling()) {
+        <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+      } @else {
+        <i class="ti ti-calendar-x"></i>
+      }
+      Cancelar turno
+    </button>
+  </div>
+
+</div>

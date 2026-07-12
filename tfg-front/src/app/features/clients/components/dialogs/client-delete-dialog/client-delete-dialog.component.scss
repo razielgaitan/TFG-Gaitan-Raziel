@@ -1,0 +1,40 @@
+.modal-card {
+  padding: 36px 32px 28px;
+}
+
+.modal-icon-wrap {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  margin-bottom: 20px;
+
+  &--warning { background: #fffbeb; .ti { font-size: 28px; color: #d97706; } }
+  &--danger  { background: #fef2f2; .ti { font-size: 28px; color: #dc2626; } }
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.modal-body   { text-align: center; margin-bottom: 28px; }
+.modal-text   { font-size: 14px; color: #1e293b; margin: 0 0 8px; }
+.modal-subtext { font-size: 13px; color: #64748b; margin: 0; }
+.modal-error  { font-size: 13px; color: #dc2626; margin: 12px 0 0; }
+
+.modal-actions { display: flex; gap: 12px; }
+
+.btn-modal {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+
+  &--cancel { border: 1.5px solid #e2e8f0; background: white; color: #374151; }
+  &--delete { background: #dc2626; color: white; border: none; .ti { font-size: 16px; } }
+}

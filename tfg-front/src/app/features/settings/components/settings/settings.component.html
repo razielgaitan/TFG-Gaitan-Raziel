@@ -1,0 +1,250 @@
+<div class="flex flex-col gap-5">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="page-title">Configuraciones</h1>
+      <p class="page-subtitle">Ajustá los parámetros operativos del sistema.</p>
+    </div>
+  </div>
+
+  <!-- ── Card: Etapas del taller ───────────────────────────────────────── -->
+  <div class="section-card bg-white overflow-hidden">
+
+    <div class="section-card-header flex items-center justify-between">
+      <div>
+        <h2 class="section-card-title">Etapas del taller</h2>
+        <p class="section-card-subtitle">Define el flujo de reparación y el comportamiento de cada etapa.</p>
+      </div>
+      <button (click)="openCreateStage()"
+        class="btn-add flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+        <i class="ti ti-plus"></i>
+        Nueva etapa
+      </button>
+    </div>
+
+    @if (isLoadingStages()) {
+      <div class="flex justify-center items-center py-20">
+        <p class="loading-text">Cargando etapas...</p>
+      </div>
+    } @else if (stages().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-git-branch empty-icon mb-3"></i>
+        <p class="empty-title">Sin etapas configuradas</p>
+        <p class="empty-hint">Crea las etapas por las que pasan los vehículos en tu taller.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="th-first th-w72">ORDEN</th>
+            <th>NOMBRE</th>
+            <th>ENCARGADO</th>
+            <th class="th-center th-w130">PREDETERMINADA</th>
+            <th class="th-center th-w100">NOTIFICA</th>
+            <th class="th-right th-w140">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (stage of stages(); track stage.id; let i = $index) {
+            <tr class="hover:!bg-[#f8fafc] transition-colors">
+              <td class="td-first cell-order">{{ i + 1 }}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <span class="color-dot" [style.background]="stage.color"></span>
+                  <span class="cell-primary">{{ stage.nombre }}</span>
+                </div>
+              </td>
+              <td>
+                @if (stage.encargado) {
+                  <span class="cell-primary">{{ stage.encargado.fullName }}</span>
+                } @else {
+                  <span class="cell-null">—</span>
+                }
+              </td>
+              <td class="td-center">
+                @if (stage.es_predeterminada) {
+                  <span class="badge badge-yes">Sí</span>
+                } @else {
+                  <span class="badge badge-no">No</span>
+                }
+              </td>
+              <td class="td-center">
+                @if (stage.notifica_cliente) {
+                  <span class="badge badge-yes">Sí</span>
+                } @else {
+                  <span class="badge badge-no">No</span>
+                }
+              </td>
+              <td class="td-right">
+                <div class="flex items-center justify-end gap-4">
+                  <button (click)="moveStage(i, -1)" [disabled]="i === 0" appTooltip="Subir"
+                    class="btn-icon btn-icon-nav border-0 outline-none bg-transparent transition-colors"
+                    [style.opacity]="i === 0 ? '0.25' : '1'">
+                    <i class="ti ti-chevron-up"></i>
+                  </button>
+                  <button (click)="moveStage(i, 1)" [disabled]="i === stages().length - 1" appTooltip="Bajar"
+                    class="btn-icon btn-icon-nav border-0 outline-none bg-transparent transition-colors"
+                    [style.opacity]="i === stages().length - 1 ? '0.25' : '1'">
+                    <i class="ti ti-chevron-down"></i>
+                  </button>
+                  <button (click)="openEditStage(stage)" appTooltip="Editar etapa"
+                    class="btn-icon btn-icon-edit border-0 outline-none bg-transparent transition-colors">
+                    <i class="ti ti-pencil"></i>
+                  </button>
+                  <button (click)="confirmDeleteStage(stage)" appTooltip="Eliminar etapa"
+                    class="btn-icon btn-icon-delete border-0 outline-none bg-transparent transition-colors"
+                    [style.opacity]="stage.es_predeterminada || stages().length <= 1 ? '0.25' : '1'">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+  </div>
+
+  <!-- ── Card: Ubicaciones del taller ──────────────────────────────────── -->
+  <div class="section-card bg-white overflow-hidden">
+
+    <div class="section-card-header flex items-center justify-between">
+      <div>
+        <h2 class="section-card-title">Ubicaciones del taller</h2>
+        <p class="section-card-subtitle">Gestioná las sedes y espacios físicos donde se trabaja.</p>
+      </div>
+      <button (click)="openCreateLocation()"
+        class="btn-add flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+        <i class="ti ti-plus"></i>
+        Nueva ubicación
+      </button>
+    </div>
+
+    @if (isLoadingLocations()) {
+      <div class="flex justify-center items-center py-20">
+        <p class="loading-text">Cargando ubicaciones...</p>
+      </div>
+    } @else if (locations().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-map-pin empty-icon mb-3"></i>
+        <p class="empty-title">Sin ubicaciones configuradas</p>
+        <p class="empty-hint">Agregá las sedes o espacios físicos de tu taller.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="th-first">NOMBRE</th>
+            <th>DIRECCIÓN</th>
+            <th>DESCRIPCIÓN</th>
+            <th class="th-right th-w100">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (loc of locations(); track loc.id) {
+            <tr class="hover:!bg-[#f8fafc] transition-colors">
+              <td class="td-first cell-bold">{{ loc.nombre }}</td>
+              <td>
+                @if (loc.direccion) {
+                  <span class="cell-secondary">{{ loc.direccion }}</span>
+                } @else {
+                  <span class="cell-null">—</span>
+                }
+              </td>
+              <td>
+                @if (loc.descripcion) {
+                  <span class="cell-secondary">{{ loc.descripcion }}</span>
+                } @else {
+                  <span class="cell-null">—</span>
+                }
+              </td>
+              <td class="td-right">
+                <div class="flex items-center justify-end gap-4">
+                  <button (click)="openEditLocation(loc)" appTooltip="Editar ubicación"
+                    class="btn-icon btn-icon-edit border-0 outline-none bg-transparent transition-colors">
+                    <i class="ti ti-pencil"></i>
+                  </button>
+                  <button (click)="confirmDeleteLocation(loc)" appTooltip="Eliminar ubicación"
+                    class="btn-icon btn-icon-delete border-0 outline-none bg-transparent transition-colors">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+  </div>
+
+  <!-- ── Card: Puntos de inspección ────────────────────────────────────── -->
+  <div class="section-card bg-white overflow-hidden">
+
+    <div class="section-card-header flex items-center justify-between">
+      <div>
+        <h2 class="section-card-title">Puntos de inspección</h2>
+        <p class="section-card-subtitle">Criterios que se verifican en la inspección final de cada orden de trabajo.</p>
+      </div>
+      <button (click)="openCreateInspectionPoint()"
+        class="btn-add flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+        <i class="ti ti-plus"></i>
+        Nuevo punto
+      </button>
+    </div>
+
+    @if (isLoadingInspectionPoints()) {
+      <div class="flex justify-center items-center py-20">
+        <p class="loading-text">Cargando puntos...</p>
+      </div>
+    } @else if (inspectionPoints().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-clipboard-check empty-icon mb-3"></i>
+        <p class="empty-title">Sin puntos de inspección</p>
+        <p class="empty-hint">Agregá los criterios que se verifican al finalizar una orden.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="th-first th-w72">ORDEN</th>
+            <th>DESCRIPCIÓN</th>
+            <th class="th-center th-w100">ESTADO</th>
+            <th class="th-right th-w100">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (point of inspectionPoints(); track point.id; let i = $index) {
+            <tr class="hover:!bg-[#f8fafc] transition-colors">
+              <td class="td-first cell-order">{{ point.orden }}</td>
+              <td class="cell-primary">{{ point.descripcion }}</td>
+              <td class="td-center">
+                @if (point.activo) {
+                  <span class="badge badge-active">Activo</span>
+                } @else {
+                  <span class="badge badge-inactive">Inactivo</span>
+                }
+              </td>
+              <td class="td-right">
+                <div class="flex items-center justify-end gap-4">
+                  <button (click)="openEditInspectionPoint(point)" appTooltip="Editar punto"
+                    class="btn-icon btn-icon-edit border-0 outline-none bg-transparent transition-colors">
+                    <i class="ti ti-pencil"></i>
+                  </button>
+                  <button (click)="confirmDeleteInspectionPoint(point)" appTooltip="Eliminar punto"
+                    class="btn-icon btn-icon-delete border-0 outline-none bg-transparent transition-colors">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+  </div>
+
+</div>

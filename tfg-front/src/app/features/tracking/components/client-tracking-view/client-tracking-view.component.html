@@ -1,0 +1,141 @@
+<div class="page-root">
+
+  @if (isLoading()) {
+    <div class="state-center">
+      <div class="spinner"></div>
+    </div>
+  }
+
+  @else if (hasError()) {
+    <div class="error-state">
+      <i class="ti ti-file-x error-icon"></i>
+      <p class="error-title">Enlace no válido</p>
+      <p class="error-subtitle">No pudimos encontrar la orden. Comunicáte con el taller para solicitar un nuevo enlace.</p>
+    </div>
+  }
+
+  @else {
+    @let data = trackingData()!;
+
+    <div class="top-bar">
+      <div class="top-bar__left">
+        <div class="top-bar__icon-wrap">
+          <i class="ti ti-car top-bar__icon"></i>
+        </div>
+        <div>
+          <p class="top-bar__title">Seguimiento de reparación</p>
+          <p class="top-bar__subtitle">{{ data.vehiculo.patente }}</p>
+        </div>
+      </div>
+      <span class="status-badge"
+            [style.color]="data.etapa_actual.color"
+            [style.borderColor]="data.etapa_actual.color"
+            [style.background]="data.etapa_actual.color + '15'">
+        <span class="status-dot" [style.background]="data.etapa_actual.color"></span>
+        {{ data.etapa_actual.nombre }}
+      </span>
+    </div>
+
+    <div class="body">
+
+      <div class="card card--mb">
+
+        <p class="card__section-label">Vehículo</p>
+
+        <div class="vehicle-id">
+          <div class="vehicle-id__icon-wrap">
+            <i class="ti ti-car vehicle-id__icon"></i>
+          </div>
+          <div>
+            <p class="vehicle-id__name">{{ data.vehiculo.marca }} {{ data.vehiculo.modelo }} {{ data.vehiculo.anio }}</p>
+            <p class="vehicle-id__color">{{ data.vehiculo.color }}</p>
+            <span class="plate">{{ data.vehiculo.patente }}</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="info-grid">
+          <div>
+            <p class="info-grid__label">Estado de la orden</p>
+            <span class="status-badge--sm"
+                  [style.color]="data.etapa_actual.color"
+                  [style.background]="data.etapa_actual.color + '18'">
+              <span class="status-dot--sm" [style.background]="data.etapa_actual.color"></span>
+              {{ data.etapa_actual.nombre }}
+            </span>
+          </div>
+          <div>
+            <p class="info-grid__label">Etapa actual</p>
+            <p class="info-grid__value">{{ data.etapa_actual.nombre }}</p>
+          </div>
+          <div>
+            <p class="info-grid__label">Ingreso al taller</p>
+            <p class="info-grid__value--semibold">{{ data.fecha_ingreso | date:'d MMM yyyy' }}</p>
+          </div>
+          <div>
+            <p class="info-grid__label">Entrega estimada</p>
+            @if (data.fecha_estimada_entrega) {
+              <p class="info-grid__value--semibold">{{ data.fecha_estimada_entrega | date:'d MMM yyyy' }}</p>
+            } @else {
+              <p class="info-grid__value--empty">A confirmar</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+
+        <p class="card__section-label">Progreso de reparación</p>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-header">
+            <span class="progress-label">Etapa {{ data.etapa_actual.orden }} completada</span>
+            <span class="progress-count">{{ data.etapas.length }} {{ data.etapas.length === 1 ? 'etapa' : 'etapas' }}</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill"
+                 [style.width]="(data.etapas.length > 0 ? 100 : 0) + '%'"></div>
+          </div>
+        </div>
+
+        @if (data.etapas.length > 0) {
+          <div class="timeline">
+            @for (etapa of data.etapas; track etapa.nombre; let i = $index; let last = $last) {
+              <div class="timeline__item">
+
+                <div class="timeline__line-wrap">
+                  <div class="timeline__circle"
+                       [style.background]="last ? 'white' : '#2563eb'"
+                       [style.border]="last ? '2px solid #2563eb' : 'none'">
+                    @if (last) {
+                      <i class="ti ti-clock timeline__icon--clock"></i>
+                    } @else {
+                      <i class="ti ti-check timeline__icon--check"></i>
+                    }
+                  </div>
+                  @if (!last) {
+                    <div class="timeline__connector"></div>
+                  }
+                </div>
+
+                <div class="timeline__text">
+                  <p class="timeline__step-name">{{ etapa.nombre }}</p>
+                  @if (last) {
+                    <p class="timeline__step-active">En curso</p>
+                  } @else {
+                    <p class="timeline__step-date">{{ etapa.fecha | date:'d MMM yyyy · HH:mm' }}</p>
+                  }
+                </div>
+
+              </div>
+            }
+          </div>
+        }
+
+      </div>
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,10 @@
+::ng-deep .mat-drawer-content {
+  overflow: clip !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+}
+
+::ng-deep mat-toolbar {
+  flex-shrink: 0;
+}

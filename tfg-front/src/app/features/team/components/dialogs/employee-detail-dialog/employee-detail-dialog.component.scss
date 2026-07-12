@@ -1,0 +1,39 @@
+.dialog-container {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 28px 32px 24px 32px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.dialog-title { text-transform: capitalize; }
+
+.info-body { padding: 24px 32px; display: flex; flex-direction: column; }
+
+.info-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child { border-bottom: none; }
+}
+
+.row-label-group { display: flex; align-items: center; gap: 10px; width: 160px; flex-shrink: 0; }
+.row-icon        { font-size: 16px; color: #94a3b8; }
+.row-label       { font-size: 13px; font-weight: 500; color: #64748b; }
+.row-value       { font-size: 14px; color: #1e293b; }
+.row-value-muted { font-size: 14px; color: #64748b; }
+
+.badge--active   { background: #f0fdf4; color: #16a34a; }
+.badge--inactive { background: #fff1f2; color: #e11d48; }
+
+.dialog-footer { display: flex; gap: 10px; padding: 0 32px 28px 32px; }
+

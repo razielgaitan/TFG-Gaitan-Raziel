@@ -1,0 +1,58 @@
+.confirm-modal {
+  background: white;
+  border-radius: 16px;
+  padding: 36px 32px 28px;
+}
+
+.confirm-icon-wrap {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  margin: 0 auto 20px;
+
+  i { font-size: 28px; color: #dc2626; }
+}
+
+.confirm-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+.confirm-text {
+  font-size: 14px;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 28px 0;
+}
+
+.confirm-footer {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-modal {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+
+  &.btn-modal-cancel {
+    border: 1.5px solid #e2e8f0;
+    background: white;
+    color: #374151;
+  }
+
+  &.btn-modal-danger {
+    border: none;
+    background: #dc2626;
+    color: white;
+
+    i { font-size: 16px; }
+  }
+}

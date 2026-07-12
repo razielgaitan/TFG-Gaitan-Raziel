@@ -1,0 +1,120 @@
+:host {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.dialog-wrap {
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 28px 32px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.patente-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.06em;
+}
+
+.estado-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.vehicle-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 4px;
+  margin-top: 2px;
+  line-height: 1;
+  font-size: 18px;
+}
+
+.info-section { padding: 8px 32px; }
+
+.info-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  &--top { align-items: flex-start; }
+}
+
+.info-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 160px;
+  flex-shrink: 0;
+
+  &--top { padding-top: 1px; }
+}
+
+.info-icon       { font-size: 16px; color: #94a3b8; }
+.info-label-text { font-size: 13px; font-weight: 500; color: #64748b; }
+.info-value      { font-size: 14px; color: #1e293b; }
+.info-value--obs { font-size: 14px; color: #1e293b; line-height: 1.5; }
+.info-empty      { font-size: 14px; color: #94a3b8; }
+
+.tipo-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.client-info   { display: flex; flex-direction: column; gap: 3px; }
+.client-name   { font-size: 14px; font-weight: 600; color: #1e293b; text-transform: capitalize; }
+.client-detail { font-size: 13px; color: #64748b; }
+
+.dialog-footer { padding: 8px 32px 28px; }
+
+.btn-close {
+  width: 100%;
+  height: 46px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  transition: background 0.15s;
+
+  &:hover { background: #f8fafc; }
+}

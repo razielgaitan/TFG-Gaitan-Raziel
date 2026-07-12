@@ -1,0 +1,65 @@
+
+.btn-clear i { font-size: 16px; }
+
+
+.badge--active   { background: #f0fdf4; color: #16a34a; }
+.badge--inactive { background: #fff1f2; color: #e11d48; }
+
+
+.paginator-count {
+  font-size: 13px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+
+.modal-overlay { background: rgba(15, 23, 42, 0.45); }
+
+.modal {
+  max-width: 440px;
+  border-radius: 16px;
+  padding: 36px 32px 28px 32px;
+}
+
+.modal-icon-circle {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  margin-bottom: 20px;
+
+  i { font-size: 28px; }
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+.modal-body {
+  font-size: 14px;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 28px 0;
+
+  strong { text-transform: capitalize; }
+}
+
+.modal-footer { display: flex; gap: 12px; }
+
+.btn-confirm {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  background: #ef4444;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  i { font-size: 16px; }
+}

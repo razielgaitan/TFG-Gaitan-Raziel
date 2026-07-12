@@ -1,0 +1,119 @@
+<div class="dialog-container flex flex-col bg-white">
+
+  <div class="dialog-header flex justify-between items-start">
+    <div>
+      <h2 class="dialog-title">{{ dialogTitle() }}</h2>
+      <p class="dialog-subtitle">
+        {{ isEditMode() ? 'Modificá los datos del cliente.' : 'Completá los datos del cliente.' }}
+      </p>
+    </div>
+    <button (click)="close()" class="btn-close hover:text-gray-500 transition-colors">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" class="form-body flex flex-col gap-[14px]">
+    <div class="flex flex-col gap-1.5">
+      <label class="field-label">
+        Nombre completo <span class="label-required">*</span>
+      </label>
+      <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+        <i class="ti ti-user field-icon"></i>
+        <input class="field-input" formControlName="fullName" type="text" placeholder="nombre y apellido">
+      </div>
+      @if (form.get('fullName')?.invalid && form.get('fullName')?.touched) {
+        <span class="field-error">El nombre es obligatorio</span>
+      }
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <div class="flex flex-col gap-1.5">
+        <label class="field-label">
+          Teléfono <span class="label-required">*</span>
+        </label>
+        <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+          <i class="ti ti-phone field-icon"></i>
+          <input class="field-input" formControlName="phone" type="text" placeholder="sin prefijo 54">
+        </div>
+        <span class="field-hint">Se agrega +54 automáticamente</span>
+        @if (form.get('phone')?.invalid && form.get('phone')?.touched) {
+          <span class="field-error">El teléfono es obligatorio</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="field-label">
+          Teléfono auxiliar <span class="label-optional">(opcional)</span>
+        </label>
+        <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+          <i class="ti ti-phone-plus field-icon"></i>
+          <input class="field-input" formControlName="phoneAux" type="text" placeholder="opcional">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="field-label">
+        Correo electrónico <span class="label-optional">(opcional)</span>
+      </label>
+      <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+        <i class="ti ti-mail field-icon"></i>
+        <input class="field-input" formControlName="email" type="email" placeholder="opcional">
+      </div>
+      @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        <span class="field-error">Email inválido</span>
+      }
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <div class="flex flex-col gap-1.5">
+        <label class="field-label">
+          Domicilio <span class="label-optional">(opcional)</span>
+        </label>
+        <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+          <i class="ti ti-home field-icon"></i>
+          <input class="field-input" formControlName="address" type="text" placeholder="opcional">
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="field-label">
+          Localidad <span class="label-optional">(opcional)</span>
+        </label>
+        <div class="flex items-center bg-[#f8fafc] rounded-[10px] h-[46px] px-[14px] gap-[10px] border-[1.5px] border-[#e2e8f0] focus-within:border-blue-500 transition-colors">
+          <i class="ti ti-building field-icon"></i>
+          <input class="field-input" formControlName="locality" type="text" placeholder="opcional">
+        </div>
+      </div>
+
+    </div>
+
+  </form>
+
+  <div class="dialog-footer flex gap-3">
+
+    <button (click)="close()" [disabled]="isSaving()"
+      class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors">
+      Cancelar
+    </button>
+
+    <button (click)="save()" [disabled]="form.invalid || isSaving()"
+      class="btn-save hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2">
+      @if (isSaving()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        Guardando...
+      } @else if (isEditMode()) {
+        <i class="ti ti-check"></i>
+        Guardar cambios
+      } @else {
+        <i class="ti ti-user-plus"></i>
+        Crear cliente
+      }
+    </button>
+
+  </div>
+
+</div>

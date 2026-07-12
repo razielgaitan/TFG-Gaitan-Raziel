@@ -1,0 +1,260 @@
+.dialog {
+  background: white;
+  border-radius: 16px;
+  padding: 28px 32px;
+  width: 480px;
+  max-width: 95vw;
+  box-sizing: border-box;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 6px;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 4px 0 0 0;
+  }
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  color: #94a3b8;
+  line-height: 1;
+  margin-left: 16px;
+
+  i { font-size: 20px; }
+}
+
+.tarea-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 20px 0;
+}
+
+.tarea-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.tarea-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.tarea-pieza {
+  font-size: 12px;
+  color: #64748b;
+  margin: 2px 0 0 0;
+
+  i { font-size: 11px; }
+}
+
+.field-block {
+  margin-bottom: 20px;
+
+  &--last { margin-bottom: 24px; }
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  margin: 0 0 8px 0;
+
+  i {
+    font-size: 14px;
+    color: #64748b;
+    margin-right: 4px;
+  }
+
+  .required { color: #ef4444; }
+
+  .optional {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 400;
+  }
+}
+
+.foto-dropzone {
+  border: 2px dashed #e2e8f0;
+  border-radius: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &:hover { border-color: #2563eb; }
+
+  i {
+    font-size: 32px;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+
+.dropzone-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  margin: 0 0 4px 0;
+}
+
+.dropzone-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+
+  span {
+    color: #2563eb;
+    font-weight: 500;
+  }
+}
+
+.previews-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.preview-item {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+
+.preview-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+}
+
+.btn-remove-preview {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: #ef4444;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  i { font-size: 11px; }
+}
+
+.foto-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 8px 0 0 0;
+
+  i { font-size: 12px; }
+}
+
+.comentario-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #1e293b;
+  background: #f8fafc;
+  resize: vertical;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+
+  -webkit-box-shadow: 0 0 0px 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #1e293b !important;
+
+  &:focus { border-color: #2563eb; }
+}
+
+.dialog-footer {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-cancel {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+}
+
+.btn-submit {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #2563eb;
+
+  &:disabled {
+    background: #93c5fd;
+    cursor: not-allowed;
+  }
+
+  i { font-size: 16px; }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+

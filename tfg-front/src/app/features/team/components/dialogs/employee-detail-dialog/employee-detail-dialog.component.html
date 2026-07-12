@@ -1,0 +1,71 @@
+<div class="dialog-container">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">{{ employee.nombre_completo | lowercase }}</h2>
+      <p class="dialog-subtitle">{{ employee.correo }}</p>
+    </div>
+    <button (click)="close()" class="btn-close">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="info-body">
+
+    <div class="info-row">
+      <div class="row-label-group">
+        <i class="ti ti-at row-icon"></i>
+        <span class="row-label">Usuario</span>
+      </div>
+      <span class="row-value">{{ employee.nombre_usuario || '—' }}</span>
+    </div>
+
+    <div class="info-row">
+      <div class="row-label-group">
+        <i class="ti ti-shield row-icon"></i>
+        <span class="row-label">Rol</span>
+      </div>
+      @if (roleBadge[employee.rol]; as badge) {
+        <span class="badge"
+          [style.background]="badge.bg"
+          [style.color]="badge.color">
+          {{ roleLabels[employee.rol] || employee.rol }}
+        </span>
+      } @else {
+        <span class="row-value-muted">{{ roleLabels[employee.rol] || employee.rol }}</span>
+      }
+    </div>
+
+    <div class="info-row">
+      <div class="row-label-group">
+        <i class="ti ti-toggle-left row-icon"></i>
+        <span class="row-label">Estado</span>
+      </div>
+      @if (employee.activo) {
+        <span class="badge--active">Activo</span>
+      } @else {
+        <span class="badge--inactive">Inactivo</span>
+      }
+    </div>
+
+    <div class="info-row">
+      <div class="row-label-group">
+        <i class="ti ti-calendar row-icon"></i>
+        <span class="row-label">Miembro desde</span>
+      </div>
+      <span class="row-value">{{ createdAtFormatted }}</span>
+    </div>
+
+  </div>
+
+  <div class="dialog-footer">
+    <button (click)="close()" class="btn-cancel">Cerrar</button>
+    @if (canEdit) {
+      <button (click)="openEdit()" class="btn-submit">
+        <i class="ti ti-pencil"></i>
+        Editar empleado
+      </button>
+    }
+  </div>
+
+</div>

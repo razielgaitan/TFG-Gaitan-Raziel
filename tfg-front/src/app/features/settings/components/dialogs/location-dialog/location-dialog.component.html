@@ -1,0 +1,72 @@
+<div class="dialog-root">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">
+        {{ isEdit ? 'Editar ubicación' : 'Nueva ubicación' }}
+      </h2>
+      <p class="dialog-subtitle">
+        {{ isEdit ? 'Modificá los datos de esta ubicación.' : 'Agregá una nueva sede o espacio del taller.' }}
+      </p>
+    </div>
+    <button type="button" class="btn-close" (click)="dialogRef.close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="field-group">
+      <label class="field-label">
+        Nombre <span class="field-required">*</span>
+      </label>
+      <div class="field-wrap field-wrap--input">
+        <i class="ti ti-map-pin field-icon"></i>
+        <input formControlName="nombre" type="text" placeholder="Ej: Galpón principal" class="field-input">
+      </div>
+      @if (form.get('nombre')?.invalid && form.get('nombre')?.touched) {
+        <span class="field-error">El nombre es obligatorio.</span>
+      }
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        Dirección <span class="field-optional">(opcional)</span>
+      </label>
+      <div class="field-wrap field-wrap--input">
+        <i class="ti ti-road field-icon"></i>
+        <input formControlName="direccion" type="text" placeholder="Ej: Av. Siempre Viva 742" class="field-input">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        Descripción <span class="field-optional">(opcional)</span>
+      </label>
+      <div class="field-wrap field-wrap--area">
+        <i class="ti ti-notes field-icon field-icon--area"></i>
+        <textarea formControlName="descripcion" rows="3" placeholder="Ej: Área de chapa y pintura" class="field-textarea">
+        </textarea>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-cancel" (click)="dialogRef.close()" [disabled]="isSaving()">
+      Cancelar
+    </button>
+    <button type="button" class="btn-primary" (click)="save()"
+      [disabled]="form.invalid || isSaving()"
+      [style.opacity]="form.invalid || isSaving() ? '0.6' : '1'"
+      [style.cursor]="form.invalid || isSaving() ? 'not-allowed' : 'pointer'">
+      @if (isSaving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <i class="ti ti-check"></i>
+      }
+      {{ isEdit ? 'Guardar cambios' : 'Crear ubicación' }}
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,363 @@
+<div class="flex flex-col gap-5 page-wrap">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="page-title">Nuevo Repuesto</h1>
+      <p class="page-subtitle">Completá los datos del repuesto</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="goBack()"
+        class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 transition-colors cursor-pointer btn-back">
+        <i class="ti ti-arrow-left btn-icon"></i>
+        Volver
+      </button>
+      <button type="button" (click)="save()" [disabled]="isSaving()"
+        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer border-0 btn-save">
+        @if (isSaving()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Guardando...
+        } @else {
+          <i class="ti ti-device-floppy btn-icon"></i>
+          Guardar repuesto
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (validationErrors().length) {
+    <div class="validation-box">
+      @for (err of validationErrors(); track err) {
+        <p class="validation-error">{{ err }}</p>
+      }
+    </div>
+  }
+
+  <form [formGroup]="form" class="flex flex-col gap-4">
+
+    <div class="bg-white accordion-card">
+
+      <button type="button" (click)="toggleDatos()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-tool section-icon"></i>
+          <span class="section-title">Datos del repuesto</span>
+        </div>
+        <i class="ti chevron-icon" [class]="openDatos() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openDatos()) {
+        <div class="section-body">
+
+          <div class="flex flex-col gap-1.5 mt-5">
+            <label class="field-label">
+              Descripción <span class="required-mark">*</span>
+            </label>
+            <div class="flex items-center field-wrap">
+              <i class="ti ti-package flex-shrink-0 field-icon"></i>
+              <input formControlName="descripcion" type="text" placeholder="Ej: Paragolpe delantero"
+                class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-4">
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Categoría <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="dropdown-wrap">
+                <button type="button"
+                  (click)="toggleCategoryDropdown()"
+                  (blur)="showCategoryDropdown.set(false)"
+                  class="w-full flex items-center gap-3 cursor-pointer transition-colors dropdown-trigger"
+                  [style.borderColor]="showCategoryDropdown() ? '#2563eb' : '#e2e8f0'">
+                  <i class="ti ti-tag flex-shrink-0 field-icon"></i>
+                  <span class="flex-1 truncate dropdown-text"
+                    [style.color]="form.get('categoria_id')?.value ? '#1e293b' : '#94a3b8'">
+                    {{ selectedCategoryLabel() }}
+                  </span>
+                  <i class="ti ti-chevron-down dropdown-chevron"></i>
+                </button>
+                @if (showCategoryDropdown()) {
+                  <div class="dropdown-list">
+                    <button type="button" (mousedown)="selectCategory('')"
+                      class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent dropdown-option"
+                      [style.color]="!form.get('categoria_id')?.value ? '#2563eb' : '#64748b'"
+                      [style.fontWeight]="!form.get('categoria_id')?.value ? '600' : '400'">
+                      Sin categoría
+                    </button>
+                    @for (cat of categoryList(); track cat.value) {
+                      <button type="button" (mousedown)="selectCategory(cat.value)"
+                        class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent dropdown-option"
+                        [style.color]="form.get('categoria_id')?.value === cat.value ? '#2563eb' : '#1e293b'"
+                        [style.fontWeight]="form.get('categoria_id')?.value === cat.value ? '600' : '400'">
+                        {{ cat.label }}
+                      </button>
+                    }
+                    @if (categoryList().length === 0) {
+                      <div class="dropdown-empty">Sin categorías</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Marca <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-award flex-shrink-0 field-icon"></i>
+                <input formControlName="marca" type="text" placeholder="Ej: Ford original"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mt-4">
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Cantidad <span class="required-mark">*</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-stack-2 flex-shrink-0 field-icon"></i>
+                <input formControlName="cantidad" type="number" min="1" placeholder="1"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Precio unitario <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-currency-dollar flex-shrink-0 field-icon"></i>
+                <input formControlName="precio_unitario" type="number" min="0" placeholder="0"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">Estado</label>
+              <div class="dropdown-wrap">
+                <button type="button"
+                  (click)="toggleEstadoDropdown()"
+                  (blur)="showEstadoDropdown.set(false)"
+                  class="w-full flex items-center gap-3 cursor-pointer transition-colors dropdown-trigger"
+                  [style.borderColor]="showEstadoDropdown() ? '#2563eb' : '#e2e8f0'">
+                  <i class="ti ti-circle-dot flex-shrink-0 field-icon"></i>
+                  <span class="flex-1 truncate dropdown-text">
+                    {{ selectedEstadoLabel() }}
+                  </span>
+                  <i class="ti ti-chevron-down dropdown-chevron"></i>
+                </button>
+                @if (showEstadoDropdown()) {
+                  <div class="dropdown-list">
+                    @for (opt of statusOptions; track opt.value) {
+                      <button type="button" (mousedown)="selectEstado(opt.value)"
+                        class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent dropdown-option"
+                        [style.color]="form.get('estado')?.value === opt.value ? '#2563eb' : '#1e293b'"
+                        [style.fontWeight]="form.get('estado')?.value === opt.value ? '600' : '400'">
+                        {{ opt.label }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+        </div>
+      }
+    </div>
+
+    <div class="bg-white accordion-card">
+
+      <button type="button" (click)="toggleProveedor()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-building-store section-icon"></i>
+          <span class="section-title">Proveedor y seguro</span>
+        </div>
+        <i class="ti chevron-icon" [class]="openProveedor() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openProveedor()) {
+        <div class="section-body">
+          <div class="grid grid-cols-3 gap-4 mt-5">
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Proveedor <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-truck-delivery flex-shrink-0 field-icon"></i>
+                <input formControlName="proveedor" type="text" placeholder="Ej: AutoPartes SA"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Compañía de seguro <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="dropdown-wrap">
+                <div class="flex items-center field-wrap"
+                  [style.borderColor]="showInsuranceDropdown() ? '#2563eb' : '#e2e8f0'">
+                  <i class="ti ti-shield flex-shrink-0 field-icon"></i>
+                  <input #insuranceInput type="text"
+                    [value]="insuranceSearch() || selectedInsurance()"
+                    (input)="onInsuranceInput($event)"
+                    (focus)="onInsuranceFocus()"
+                    (blur)="closeInsuranceDropdownDelayed()"
+                    (keydown)="onInsuranceKeydown($event, insuranceInput)"
+                    placeholder="Sin compañía"
+                    class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+                  @if (selectedInsurance()) {
+                    <button type="button" (mousedown)="selectInsurance(null)"
+                      class="border-0 bg-transparent cursor-pointer flex-shrink-0 clear-btn">
+                      <i class="ti ti-x clear-icon"></i>
+                    </button>
+                  } @else {
+                    <i class="ti ti-chevron-down flex-shrink-0 dropdown-chevron"></i>
+                  }
+                </div>
+                @if (showInsuranceDropdown()) {
+                  <div id="repuesto-insurance-opts" class="dropdown-list">
+                    @for (c of filteredInsurance(); track c; let i = $index) {
+                      <button type="button" (mousedown)="selectInsurance(c)"
+                        class="w-full text-left cursor-pointer transition-colors border-0 insurance-option"
+                        [style.background]="insuranceHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                        [style.color]="selectedInsurance() === c ? '#2563eb' : '#1e293b'"
+                        [style.fontWeight]="selectedInsurance() === c ? '600' : '400'">
+                        {{ c }}
+                      </button>
+                    }
+                    @if (filteredInsurance().length === 0) {
+                      <div class="dropdown-empty">Sin resultados</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                N° de siniestro <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-hash flex-shrink-0 field-icon"></i>
+                <input formControlName="nro_siniestro" type="text" placeholder="Sin siniestro"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="bg-white accordion-card">
+
+      <button type="button" (click)="toggleRemito()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-receipt-2 section-icon"></i>
+          <span class="section-title">Remito</span>
+        </div>
+        <i class="ti chevron-icon" [class]="openRemito() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openRemito()) {
+        <div class="section-body">
+          <div class="grid grid-cols-2 gap-4 mt-5">
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                N° de remito <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-file-description flex-shrink-0 field-icon"></i>
+                <input formControlName="nro_remito" type="text" placeholder="Ej: R-00123"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Fecha de remito <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-calendar flex-shrink-0 field-icon"></i>
+                <input formControlName="fecha_remito" type="date"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="bg-white accordion-card">
+
+      <button type="button" (click)="toggleOpciones()"
+        class="w-full flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors border-0 bg-transparent accordion-header">
+        <div class="flex items-center gap-3">
+          <i class="ti ti-settings-2 section-icon"></i>
+          <span class="section-title">Opciones adicionales</span>
+        </div>
+        <i class="ti chevron-icon" [class]="openOpciones() ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      @if (openOpciones()) {
+        <div class="section-body">
+
+          <div class="mt-5">
+            <div class="flex items-start gap-4 toggle-row">
+              <button type="button"
+                (click)="form.patchValue({ es_bloqueante: !form.get('es_bloqueante')?.value })"
+                class="toggle-btn"
+                [style.background]="form.get('es_bloqueante')?.value ? '#2563eb' : '#e2e8f0'">
+                <span class="toggle-thumb"
+                  [style.left]="form.get('es_bloqueante')?.value ? '22px' : '2px'"></span>
+              </button>
+              <div class="flex flex-col">
+                <span class="toggle-label">¿Es bloqueante?</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-4">
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Fecha estimada de llegada <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-center field-wrap">
+                <i class="ti ti-calendar-event flex-shrink-0 field-icon"></i>
+                <input formControlName="fecha_estimada_llegada" type="date"
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent field-input">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="field-label">
+                Notas <span class="optional-mark">(opcional)</span>
+              </label>
+              <div class="flex items-start textarea-wrap">
+                <i class="ti ti-notes flex-shrink-0 field-icon field-icon--top"></i>
+                <textarea formControlName="notas" rows="2" placeholder="Observaciones adicionales..."
+                  class="flex-1 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none field-input"></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+
+  </form>
+
+</div>

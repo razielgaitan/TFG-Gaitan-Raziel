@@ -1,0 +1,205 @@
+<div class="flex flex-col gap-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="page-title">Vehículos</h1>
+      <p class="page-subtitle">Gestioná los vehículos registrados en el taller</p>
+    </div>
+    <button (click)="openCreateDialog()"
+      class="btn-new flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+      <i class="ti ti-car"></i>
+      Nuevo vehículo
+    </button>
+  </div>
+
+  <div class="search-bar">
+    <i class="ti ti-search search-icon"></i>
+    <input type="text" (input)="onSearchInput($event)" placeholder="Buscar por patente, marca, modelo o propietario..." #searchInput
+      class="search-input">
+    @if (_search()) {
+      <button (click)="clearSearch(searchInput)"
+        class="btn-clear text-gray-400 hover:text-gray-600 cursor-pointer transition-colors border-0 outline-none bg-transparent flex">
+        <i class="ti ti-x"></i>
+      </button>
+    }
+  </div>
+
+  <div class="table-card bg-white overflow-hidden">
+
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-20">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (_data().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-car empty-icon text-gray-300 mb-3"></i>
+        <p class="empty-title">No se encontraron vehículos</p>
+        <p class="empty-subtitle">Intentá con otro término o registrá un nuevo vehículo.</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="_data()" class="w-full">
+
+        <ng-container matColumnDef="plate">
+          <th mat-header-cell *matHeaderCellDef
+            class="th-cell !pl-8 !border-b"
+            [style.cursor]="isSortable('plate') ? 'pointer' : 'default'"
+            (click)="toggleSort('plate')">
+            <span class="inline-flex items-center gap-1"
+              [style.color]="isSortActive('plate') ? '#2563eb' : '#64748b'">
+              PATENTE
+              <i class="ti th-sort-icon" [class]="sortIconForCol('plate')"
+                [style.color]="isSortActive('plate') ? '#2563eb' : '#cbd5e1'"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let v" class="td-cell !pl-8 !border-b">
+            <span class="plate-badge">{{ v.patente }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef
+            class="th-cell !border-b"
+            [style.cursor]="isSortable('vehicle') ? 'pointer' : 'default'"
+            (click)="toggleSort('vehicle')">
+            <span class="inline-flex items-center gap-1"
+              [style.color]="isSortActive('vehicle') ? '#2563eb' : '#64748b'">
+              VEHÍCULO
+              <i class="ti th-sort-icon" [class]="sortIconForCol('vehicle')"
+                [style.color]="isSortActive('vehicle') ? '#2563eb' : '#cbd5e1'"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let v" class="td-cell !border-b">
+            <span class="vehicle-name">{{ v.marca | lowercase }} {{ v.modelo | lowercase }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="year">
+          <th mat-header-cell *matHeaderCellDef
+            class="th-cell !border-b"
+            [style.cursor]="isSortable('year') ? 'pointer' : 'default'"
+            (click)="toggleSort('year')">
+            <span class="inline-flex items-center gap-1"
+              [style.color]="isSortActive('year') ? '#2563eb' : '#64748b'">
+              AÑO
+              <i class="ti th-sort-icon" [class]="sortIconForCol('year')"
+                [style.color]="isSortActive('year') ? '#2563eb' : '#cbd5e1'"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let v" class="td-cell !border-b">
+            <span class="cell-year">{{ v.anio }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="color">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !border-b">COLOR</th>
+          <td mat-cell *matCellDef="let v" class="td-cell !border-b">
+            @if (v.color) {
+              <span class="cell-secondary">{{ v.color | lowercase }}</span>
+            } @else {
+              <span class="cell-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !border-b">PROPIETARIO</th>
+          <td mat-cell *matCellDef="let v" class="td-cell !border-b">
+            <span class="cell-owner">{{ v.cliente?.nombre_completo | lowercase }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="th-cell td-actions !pr-8 !text-right !border-b">ACCIONES</th>
+          <td mat-cell *matCellDef="let v" class="td-cell td-actions !pr-8 !border-b">
+            <div class="flex items-center justify-end gap-4">
+              <button (click)="openEditDialog(v); $event.stopPropagation()"
+                appTooltip="Editar vehículo"
+                class="btn-edit">
+                <i class="ti ti-pencil"></i>
+              </button>
+              <button (click)="confirmDelete(v); $event.stopPropagation()"
+                appTooltip="Eliminar vehículo"
+                class="btn-delete">
+                <i class="ti ti-trash"></i>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          class="table-row hover:!bg-[#f8fafc] transition-colors"
+          (click)="openDetailDialog(row)"></tr>
+
+      </table>
+
+      <div class="paginator flex items-center justify-between flex-wrap gap-3">
+
+        <div class="flex items-center gap-2">
+          <span class="paginator-label">Filas por página:</span>
+          <div class="relative">
+            <button
+              (click)="openLimitDropdown()"
+              (blur)="closeLimitDropdown()"
+              class="limit-btn inline-flex items-center gap-1">
+              {{ _limit() }}
+              <i class="ti ti-chevron-down limit-chevron"></i>
+            </button>
+            @if (showLimitDropdown()) {
+              <div class="limit-dropdown">
+                @for (opt of limitOptions; track opt) {
+                  <button
+                    (mousedown)="changeLimit(opt)"
+                    class="limit-option"
+                    [style.color]="_limit() === opt ? '#2563eb' : '#1e293b'"
+                    [style.fontWeight]="_limit() === opt ? '600' : '400'">
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <span class="page-count">Mostrando {{ fromItem() }}–{{ toItem() }} de {{ _total() }} vehículos</span>
+
+        <div class="flex items-center gap-1">
+          <button
+            (click)="changePage(_page() - 1)"
+            [disabled]="_page() <= 1"
+            class="page-btn">
+            <i class="ti ti-chevron-left"></i>
+          </button>
+
+          @for (p of pageNumbers(); track p) {
+            <button
+              (click)="changePage(p)"
+              class="page-num-btn"
+              [style.background]="_page() === p ? '#2563eb' : 'transparent'"
+              [style.color]="_page() === p ? 'white' : '#374151'"
+              [style.fontWeight]="_page() === p ? '600' : '400'">
+              {{ p }}
+            </button>
+          }
+
+          <button
+            (click)="changePage(_page() + 1)"
+            [disabled]="_page() >= _totalPages()"
+            class="page-btn">
+            <i class="ti ti-chevron-right"></i>
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+</div>
+
+@if (showDeleteModal() && vehicleToDelete()) {
+  <app-confirm-delete-dialog
+    [vehicle]="vehicleToDelete()!"
+    (confirmed)="onDeleteConfirmed()"
+    (cancelled)="onDeleteCancelled()">
+  </app-confirm-delete-dialog>
+}

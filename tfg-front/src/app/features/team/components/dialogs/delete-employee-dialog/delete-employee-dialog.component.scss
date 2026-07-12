@@ -1,0 +1,42 @@
+.dialog-container {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  padding: 36px 32px 28px 32px;
+}
+
+.icon-circle {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  margin-bottom: 20px;
+
+  i { font-size: 28px; color: #dc2626; }
+}
+
+.dialog-title { text-align: center; }
+
+.dialog-body  { text-align: center; margin-bottom: 28px; }
+
+.body-text  { font-size: 14px; color: #1e293b; margin: 0 0 4px 0; strong { text-transform: capitalize; } }
+.error-text { font-size: 13px; color: #dc2626; margin: 12px 0 0 0; }
+
+.dialog-footer { display: flex; gap: 12px; }
+
+.btn-delete {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  background: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  i { font-size: 16px; }
+
+  &:hover:not(:disabled) { background: #b91c1c; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

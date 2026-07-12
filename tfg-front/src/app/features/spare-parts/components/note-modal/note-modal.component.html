@@ -1,0 +1,23 @@
+<div class="fixed inset-0 z-[9999] flex items-center justify-center modal-overlay"
+     (click)="closed.emit()">
+  <div class="bg-white w-full modal-box"
+       (click)="$event.stopPropagation()">
+
+    <div class="flex items-center gap-3 mb-4">
+      <div class="note-icon-wrap">
+        <i class="ti ti-notes note-icon"></i>
+      </div>
+      <div>
+        <p class="note-title">Nota</p>
+        <p class="note-desc">{{ repuesto().descripcion }}</p>
+      </div>
+      <button (click)="closed.emit()"
+        class="border-0 bg-transparent cursor-pointer ml-auto close-btn">
+        <i class="ti ti-x close-icon"></i>
+      </button>
+    </div>
+
+    <p class="note-text">{{ repuesto().notas }}</p>
+
+  </div>
+</div>

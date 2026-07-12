@@ -1,0 +1,153 @@
+<div class="dialog-wrap">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">Editar turno</h2>
+      <p class="dialog-subtitle">{{ appt.vehiculo.patente }} — {{ appt.vehiculo.marca }} {{ appt.vehiculo.modelo }}</p>
+    </div>
+    <button type="button" class="close-btn" (click)="close()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="vehicle-readonly">
+    <i class="ti ti-car field-icon"></i>
+    <span class="vehicle-plate">{{ appt.vehiculo.patente }}</span>
+    <span class="vehicle-info">— {{ appt.vehiculo.marca | titlecase }} {{ appt.vehiculo.modelo | titlecase }}</span>
+    @if (appt.vehiculo.cliente) {
+      <span class="vehicle-client">{{ appt.vehiculo.cliente.nombre_completo }}</span>
+    }
+  </div>
+
+  @if (fechaEsFinDeSemana()) {
+    <div class="weekend-warning">
+      <i class="ti ti-calendar-off warning-icon"></i>
+      <span class="warning-text">No se pueden asignar turnos los sábados ni domingos.</span>
+    </div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="grid-2">
+
+      <div class="field-group">
+        <label class="field-label">
+          Fecha <span class="required-mark">*</span>
+        </label>
+        <div class="field-wrap"
+          [class.field-wrap--error]="form.get('fecha')?.invalid && form.get('fecha')?.touched">
+          <i class="ti ti-calendar field-icon"></i>
+          <input formControlName="fecha" type="date" class="field-input">
+        </div>
+        @if (form.get('fecha')?.hasError('required') && form.get('fecha')?.touched) {
+          <span class="field-error">La fecha es obligatoria</span>
+        }
+        @if (form.get('fecha')?.hasError('pastDate') && form.get('fecha')?.touched) {
+          <span class="field-error">No se puede asignar una fecha pasada</span>
+        }
+        @if (form.get('fecha')?.hasError('weekend') && form.get('fecha')?.touched) {
+          <span class="field-error">No se puede asignar en fin de semana</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">
+          Hora <span class="optional-mark">(opcional)</span>
+        </label>
+        <div class="field-wrap">
+          <i class="ti ti-clock field-icon"></i>
+          <input formControlName="hora" type="time" class="field-input">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid-2">
+
+      <div class="field-group">
+        <label class="field-label">
+          Tipo <span class="required-mark">*</span>
+        </label>
+        <div class="dropdown-container">
+          <button type="button" class="dropdown-trigger"
+            (click)="toggleTipo()"
+            (blur)="closeTipoDelayed()">
+            <i class="ti ti-tool field-icon"></i>
+            <span class="dropdown-value"
+              [style.color]="form.get('tipo')?.value ? '#1e293b' : '#94a3b8'">
+              {{ selectedTipo() }}
+            </span>
+            <i class="ti ti-chevron-down dropdown-chevron"
+              [style.transform]="showTipoDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+          </button>
+          @if (showTipoDropdown()) {
+            <div class="dropdown-list">
+              @for (opt of tipoOptions; track opt.value) {
+                <button type="button" class="dropdown-item" (click)="selectTipo(opt.value)"
+                  [style.color]="form.get('tipo')?.value === opt.value ? '#2563eb' : '#1e293b'"
+                  [style.fontWeight]="form.get('tipo')?.value === opt.value ? '600' : '400'">
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+        @if (form.get('tipo')?.invalid && form.get('tipo')?.touched) {
+          <span class="field-error">Seleccioná un tipo</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Prioridad</label>
+        <div class="dropdown-container">
+          <button type="button" class="dropdown-trigger"
+            (click)="togglePrioridad()"
+            (blur)="closePrioridadDelayed()">
+            <i class="ti ti-flag field-icon"></i>
+            <span class="dropdown-value">{{ selectedPrioridad() }}</span>
+            <i class="ti ti-chevron-down dropdown-chevron"
+              [style.transform]="showPrioridadDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+          </button>
+          @if (showPrioridadDropdown()) {
+            <div class="dropdown-list">
+              @for (opt of prioridadOptions; track opt.value) {
+                <button type="button" class="dropdown-item" (click)="selectPrioridad(opt.value)"
+                  [style.color]="form.get('prioridad')?.value === opt.value ? '#2563eb' : '#1e293b'"
+                  [style.fontWeight]="form.get('prioridad')?.value === opt.value ? '600' : '400'">
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        Observaciones <span class="optional-mark">(opcional)</span>
+      </label>
+      <div class="textarea-wrap">
+        <i class="ti ti-notes field-icon"></i>
+        <textarea formControlName="observaciones" rows="3" placeholder="Notas adicionales..."></textarea>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-cancel" (click)="close()">Cancelar</button>
+    <button type="button" class="btn-primary"
+      (click)="save()"
+      [disabled]="form.invalid || isSaving()">
+      @if (isSaving()) {
+        <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+      } @else {
+        <i class="ti ti-device-floppy"></i>
+      }
+      Guardar cambios
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,144 @@
+<div>
+
+  <div class="page-header">
+    <h1 class="page-title">Turnos</h1>
+    <p class="page-subtitle">Gestioná los turnos de ingreso al taller</p>
+  </div>
+
+  <div class="month-nav">
+    <button type="button" class="month-nav-btn" (click)="prevMonth()">
+      <i class="ti ti-chevron-left"></i>
+    </button>
+    <span class="month-label">{{ monthLabel() }}</span>
+    <button type="button" class="month-nav-btn" (click)="nextMonth()">
+      <i class="ti ti-chevron-right"></i>
+    </button>
+  </div>
+
+  <div class="calendar-layout">
+
+    <div class="calendar-card">
+
+      <div class="day-headers">
+        @for (label of dayLabels; track label) {
+          <div class="day-header-cell">{{ label }}</div>
+        }
+      </div>
+
+      @if (isLoading()) {
+        <div class="calendar-loading">Cargando turnos...</div>
+      } @else {
+        <div class="day-grid">
+          @for (day of calendarDays(); track day.date.toISOString()) {
+            <div class="day-cell"
+              (click)="selectDay(day)"
+              [style.cursor]="day.isCurrentMonth && !day.isPast && !day.isWeekend ? 'pointer' : 'default'"
+              [style.background]="selectedDayIso() === day.date.toISOString() ? '#eff6ff' : (day.isWeekend ? '#fafafa' : (day.isToday ? '#f8fafc' : 'white'))"
+              [style.outline]="selectedDayIso() === day.date.toISOString() ? '2px solid #2563eb' : 'none'">
+
+              <div class="day-number">
+                @if (day.isToday) {
+                  <span class="day-today-badge">{{ day.day }}</span>
+                } @else {
+                  <span class="day-num"
+                    [style.color]="day.isWeekend ? '#cbd5e1' : (day.isCurrentMonth ? (day.isPast ? '#94a3b8' : '#1e293b') : '#cbd5e1')"
+                    [style.fontWeight]="day.isCurrentMonth && !day.isPast && !day.isWeekend ? '600' : '400'">
+                    {{ day.day }}
+                  </span>
+                }
+              </div>
+
+              @for (appt of day.appointments.slice(0, 2); track appt.id) {
+                <div class="appt-chip"
+                  [style.background]="appt.estado === 'cancelado' ? '#fee2e2' : '#eff6ff'"
+                  [style.color]="appt.estado === 'cancelado' ? '#b91c1c' : '#2563eb'"
+                  [style.textDecoration]="appt.estado === 'cancelado' ? 'line-through' : 'none'">
+                  {{ appt.vehiculo.patente }}
+                </div>
+              }
+
+              @if (day.appointments.length > 2) {
+                <div class="appt-overflow">+{{ day.appointments.length - 2 }} más</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (selectedDay()) {
+      <div class="side-panel">
+
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Turnos del {{ selectedDayLabel() }}</h2>
+            <p class="panel-subtitle">{{ selectedDay()!.appointments.length }} turno(s) agendado(s)</p>
+          </div>
+          <button type="button" class="panel-close-btn" (click)="closePanel()">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+
+        <button type="button" class="btn-new-turno" (click)="openCreateDialog()">
+          <i class="ti ti-plus"></i>
+          Nuevo turno
+        </button>
+
+        @if (selectedDay()!.appointments.length === 0) {
+          <p class="panel-empty">Sin turnos para este día</p>
+        } @else {
+          <div class="appt-list">
+            @for (appt of selectedDay()!.appointments; track appt.id) {
+              <div class="appt-card" (click)="openDetailDialog(appt)">
+
+                <div class="appt-card-row1">
+                  <span class="appt-patente">{{ appt.vehiculo.patente }}</span>
+                  <div class="appt-actions">
+                    <button type="button" class="appt-action-btn appt-action-btn--edit"
+                      appTooltip="Editar turno"
+                      (click)="$event.stopPropagation(); openEditDialog(appt)"
+                      [disabled]="appt.estado === 'cancelado'">
+                      <i class="ti ti-pencil"></i>
+                    </button>
+                    <button type="button" class="appt-action-btn appt-action-btn--cancel"
+                      appTooltip="Cancelar turno"
+                      (click)="$event.stopPropagation(); confirmCancel(appt)"
+                      [disabled]="!canCancel(appt)">
+                      <i class="ti ti-x"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="appt-card-row2">
+                  <span class="tipo-badge">{{ appt.tipo }}</span>
+                  <span class="estado-badge"
+                    [style.background]="estadoChip(appt.estado).bg"
+                    [style.color]="estadoChip(appt.estado).color">
+                    {{ estadoChip(appt.estado).label }}
+                  </span>
+                  @if (appt.hora) {
+                    <span class="appt-hora">
+                      <i class="ti ti-clock"></i>
+                      {{ appt.hora }}
+                    </span>
+                  }
+                </div>
+
+                <p class="appt-vehicle">{{ appt.vehiculo.marca }} {{ appt.vehiculo.modelo }}</p>
+
+                @if (appt.vehiculo.cliente) {
+                  <p class="appt-client">{{ appt.vehiculo.cliente.nombre_completo }}</p>
+                }
+
+              </div>
+            }
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
+
+</div>
+

@@ -1,0 +1,46 @@
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-box {
+  max-width: 440px;
+  border-radius: 16px;
+  padding: 36px 32px 28px 32px;
+}
+
+.delete-icon-circle {
+  height: 72px;
+  width: 72px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  margin-bottom: 20px;
+}
+
+.delete-icon { font-size: 28px; color: #dc2626; }
+
+.delete-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+.delete-desc       { text-align: center; margin-bottom: 28px; }
+.delete-desc-text  { font-size: 14px; color: #1e293b; margin: 0 0 4px 0; }
+.delete-hint       { font-size: 13px; color: #94a3b8; margin: 6px 0 0 0; }
+.delete-error      { font-size: 13px; color: #dc2626; margin: 12px 0 0 0; }
+
+
+.btn-delete {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  background: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.btn-icon { font-size: 16px; }

@@ -1,0 +1,246 @@
+<div class="dialog-wrap">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-title">Editar Vehículo</h2>
+      <p class="dialog-subtitle">Modificá los datos del vehículo.</p>
+    </div>
+    <button (click)="close()" class="btn-close hover:text-gray-500 transition-colors">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="field-group">
+      <label class="field-label">
+        Propietario <span class="required-star">*</span>
+      </label>
+
+      <div class="dropdown-rel">
+
+        <button type="button" (click)="toggleClientDropdown()"
+          class="dropdown-trigger w-full flex items-center gap-3 transition-colors text-left"
+          [style.border-color]="showClientDropdown() ? '#3b82f6' : '#e2e8f0'">
+          <i class="ti ti-user field-icon"></i>
+          @if (selectedClient()) {
+            <span class="trigger-selected">{{ selectedClient()!.fullName | lowercase }}</span>
+          } @else {
+            <span class="trigger-placeholder">Buscar cliente...</span>
+          }
+          <i class="ti ti-chevron-down trigger-chevron transition-transform"
+             [style.transform]="showClientDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"></i>
+        </button>
+
+        @if (showClientDropdown()) {
+          <div class="dropdown-panel">
+
+            <div class="dropdown-search-wrap">
+              <div class="dropdown-search-inner">
+                <i class="ti ti-search dropdown-search-icon"></i>
+                <input id="edit-client-search-input" type="text"
+                  placeholder="Buscar por nombre o teléfono..."
+                  (input)="onClientSearchInput($event)"
+                  (blur)="closeClientDropdownDelayed()"
+                  class="dropdown-search-input">
+              </div>
+            </div>
+
+            <div class="dropdown-new-wrap">
+              <button type="button" (mousedown)="openNewClientDialog()" class="btn-new-client">
+                <i class="ti ti-user-plus new-client-icon"></i>
+                <span class="new-client-label">Nuevo cliente</span>
+              </button>
+            </div>
+
+            <div class="dropdown-options">
+              @if (isLoadingClients()) {
+                <div class="spinner-wrap">
+                  <mat-spinner diameter="24"></mat-spinner>
+                </div>
+              } @else if (filteredClients().length === 0) {
+                <div class="empty-msg">Sin resultados</div>
+              } @else {
+                @for (client of filteredClients(); track client.id; let last = $last) {
+                  <button type="button"
+                    (mousedown)="selectClient(client)"
+                    class="client-option"
+                    [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
+                    <span class="client-name">{{ client.fullName | lowercase }}</span>
+                    <span class="client-phone">{{ client.phone }}</span>
+                  </button>
+                }
+              }
+            </div>
+
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Patente <span class="required-star">*</span>
+        </label>
+        <div class="field-wrap">
+          <i class="ti ti-license field-icon"></i>
+          <input formControlName="plate" type="text" placeholder="EJ: MHQ025"
+            class="field-input uppercase">
+        </div>
+        @if (form.get('plate')?.invalid && form.get('plate')?.touched) {
+          <span class="field-error">Obligatoria</span>
+        }
+      </div>
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Marca <span class="required-star">*</span>
+        </label>
+        <div class="dropdown-rel">
+          <div class="combobox-wrap"
+               [style.border-color]="showBrandDropdown() ? '#3b82f6' : '#e2e8f0'">
+            <i class="ti ti-car field-icon"></i>
+            <input #brandInput type="text"
+              [placeholder]="selectedBrand() ?? 'Seleccionar...'"
+              (focus)="onBrandFocus(brandInput)"
+              (input)="onBrandInput($event)"
+              (blur)="onBrandBlur(brandInput)"
+              (keydown)="onBrandKeydown($event, brandInput)"
+              class="combobox-input">
+            <i class="ti ti-chevron-down combobox-chevron transition-transform"
+               [style.transform]="showBrandDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"
+               (mousedown)="$event.preventDefault(); toggleBrandDropdown(brandInput)"></i>
+          </div>
+          @if (showBrandDropdown()) {
+            <div class="dropdown-panel">
+              <div id="ed-brand-opts" class="combo-options">
+                @if (filteredBrands().length === 0) {
+                  <div class="combo-empty">Sin resultados</div>
+                } @else {
+                  @for (brand of filteredBrands(); track brand; let i = $index; let last = $last) {
+                    <button type="button"
+                      (mousedown)="selectBrand(brand, brandInput)"
+                      class="combo-option-btn"
+                      [style.background]="brandHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                      [style.color]="brandHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
+                      [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
+                      {{ brand }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+        @if (form.get('brand')?.invalid && form.get('brand')?.touched) {
+          <span class="field-error">Seleccioná una marca válida</span>
+        }
+      </div>
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Modelo <span class="required-star">*</span>
+        </label>
+        <div class="dropdown-rel">
+          <div class="combobox-wrap"
+               [style.border-color]="showModelDropdown() ? '#3b82f6' : '#e2e8f0'">
+            <i class="ti ti-car-suv field-icon"></i>
+            <input #modelInput type="text"
+              [placeholder]="selectedModel() ?? 'Seleccionar...'"
+              (focus)="onModelFocus(modelInput)"
+              (input)="onModelInput($event)"
+              (blur)="onModelBlur(modelInput)"
+              (keydown)="onModelKeydown($event, modelInput)"
+              class="combobox-input">
+            <i class="ti ti-chevron-down combobox-chevron transition-transform"
+               [style.transform]="showModelDropdown() ? 'rotate(180deg)' : 'rotate(0deg)'"
+               (mousedown)="$event.preventDefault(); toggleModelDropdown(modelInput)"></i>
+          </div>
+          @if (showModelDropdown()) {
+            <div class="dropdown-panel">
+              <div id="ed-model-opts" class="combo-options">
+                @if (filteredModels().length === 0) {
+                  <div class="combo-empty">Sin resultados</div>
+                } @else {
+                  @for (m of filteredModels(); track m; let i = $index; let last = $last) {
+                    <button type="button"
+                      (mousedown)="selectModel(m, modelInput)"
+                      class="combo-option-btn"
+                      [style.background]="modelHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                      [style.color]="modelHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
+                      [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
+                      {{ m }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+        @if (form.get('model')?.invalid && form.get('model')?.touched) {
+          <span class="field-error">Obligatorio</span>
+        }
+      </div>
+
+    </div>
+
+    <div class="grid-3">
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Año <span class="required-star">*</span>
+        </label>
+        <div class="field-wrap">
+          <i class="ti ti-calendar field-icon"></i>
+          <input formControlName="year" type="number" class="field-input">
+        </div>
+        @if (form.get('year')?.invalid && form.get('year')?.touched) {
+          <span class="field-error">Año inválido</span>
+        }
+      </div>
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Color <span class="optional-label">(opcional)</span>
+        </label>
+        <div class="field-wrap">
+          <i class="ti ti-palette field-icon"></i>
+          <input formControlName="color" type="text" placeholder="Ej: Gris" class="field-input">
+        </div>
+      </div>
+
+      <div class="field-group min-w-0">
+        <label class="field-label">
+          Nro. Chasis <span class="optional-label">(opcional)</span>
+        </label>
+        <div class="field-wrap">
+          <i class="ti ti-scan field-icon"></i>
+          <input formControlName="vin" type="text" placeholder="opcional" class="field-input uppercase">
+        </div>
+      </div>
+
+    </div>
+
+  </form>
+
+  <div class="dialog-footer">
+
+    <button type="button" (click)="close()" [disabled]="isSaving()" class="btn-cancel">
+      Cancelar
+    </button>
+
+    <button type="button" (click)="save()" [disabled]="form.invalid || isSaving()" class="btn-save">
+      @if (isSaving()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        Guardando...
+      } @else {
+        <i class="ti ti-check"></i>
+        Guardar cambios
+      }
+    </button>
+
+  </div>
+
+</div>

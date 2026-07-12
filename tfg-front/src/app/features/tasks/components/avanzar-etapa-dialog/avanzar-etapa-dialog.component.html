@@ -1,0 +1,101 @@
+<div class="dialog">
+
+  <div class="dialog-header">
+    <div>
+      <h2>Avanzar etapa</h2>
+      <p>Mové la orden a la siguiente etapa del proceso.</p>
+    </div>
+    <button class="btn-close" (click)="close()" [disabled]="loading()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="field-block">
+    <p class="field-label">
+      Etapa destino @if (!etapaPreseleccionada) { <span class="required">*</span> }
+    </p>
+
+    @if (etapaPreseleccionada) {
+      <div class="stage-fixed">
+        @if (etapaSeleccionada) {
+          <span class="stage-dot" [style.background]="etapaSeleccionada.color"></span>
+          <span>{{ etapaSeleccionada.nombre }}</span>
+        }
+      </div>
+    } @else {
+      <div class="dropdown-wrap">
+        <button class="dropdown-trigger" [class.open]="dropdownOpen()" (click)="toggleDropdown()">
+          @if (etapaSeleccionada) {
+            <span class="stage-dot" [style.background]="etapaSeleccionada.color"></span>
+            <span class="selected-label">{{ etapaSeleccionada.nombre }}</span>
+          } @else {
+            <span class="placeholder">Seleccioná una etapa...</span>
+          }
+          <i class="ti ti-chevron-down chevron" [class.rotated]="dropdownOpen()"></i>
+        </button>
+
+        @if (dropdownOpen()) {
+          <div class="dropdown-list">
+            @for (etapa of etapasDisponibles; track etapa.id) {
+              <button class="dropdown-option" (click)="seleccionarEtapa(etapa, $event)">
+                <span class="stage-dot" [style.background]="etapa.color"></span>
+                {{ etapa.nombre }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="field-block">
+    <p class="field-label">
+      <i class="ti ti-notes"></i>
+      Nota <span class="optional">(opcional)</span>
+    </p>
+    <textarea class="nota-textarea"
+              [(ngModel)]="nota"
+              placeholder="Agregá una observación sobre el avance de la orden..."
+              rows="3"
+              maxlength="500"></textarea>
+    <p class="char-count">{{ nota.length }}/500</p>
+  </div>
+
+  <div class="field-block field-block--foto">
+    <p class="field-label">
+      <i class="ti ti-camera"></i>
+      Foto <span class="optional">(opcional)</span>
+    </p>
+
+    @if (!fotoPreview()) {
+      <div class="foto-dropzone" (click)="abrirSelector()">
+        <i class="ti ti-cloud-upload"></i>
+        <p>Subí una foto del estado actual</p>
+      </div>
+    } @else {
+      <div class="foto-preview-wrap">
+        <img class="foto-preview" [src]="fotoPreview()!">
+        <button class="btn-quitar-foto" (click)="quitarFoto()">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+    }
+    <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+  </div>
+
+  <div class="dialog-footer">
+    <button class="btn-cancel" (click)="close()" [disabled]="loading()">
+      Cancelar
+    </button>
+    <button class="btn-submit" (click)="enviar()" [disabled]="loading() || !targetStageId">
+      @if (loading()) {
+        <div class="spinner"></div>
+        Avanzando...
+      } @else {
+        <i class="ti ti-arrow-right"></i>
+        Avanzar etapa
+      }
+    </button>
+  </div>
+
+</div>

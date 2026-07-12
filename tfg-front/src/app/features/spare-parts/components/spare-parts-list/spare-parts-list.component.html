@@ -1,0 +1,411 @@
+<div class="flex flex-col gap-5 page-wrap">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="page-title">Repuestos</h1>
+      <p class="page-subtitle">Gestioná los repuestos del taller</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button (click)="exportExcel()" [disabled]="isExporting()"
+        class="inline-flex items-center gap-2 bg-white hover:bg-green-50 cursor-pointer transition-colors btn-excel"
+        [style.opacity]="isExporting() ? '0.6' : '1'">
+        @if (isExporting()) {
+          <i class="ti ti-loader-2 btn-icon--spin"></i>
+        } @else {
+          <i class="ti ti-file-spreadsheet btn-icon"></i>
+        }
+        {{ isExporting() ? 'Exportando…' : 'Exportar Excel' }}
+      </button>
+      <button (click)="router.navigate(['/spare-parts/nuevo'])"
+        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer transition-colors border-0 outline-none btn-primary">
+        <i class="ti ti-plus btn-icon"></i>
+        Nuevo repuesto
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 flex-wrap">
+
+    <div class="flex-1 flex items-center gap-2 bg-white focus-within:border-blue-500 transition-colors filter-box">
+      <i class="ti ti-search flex-shrink-0 filter-icon"></i>
+      <input type="text" [value]="searchTerm()" (input)="onSearchInput($any($event.target).value)"
+        placeholder="Buscar por descripción, proveedor..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 filter-input">
+      @if (searchTerm()) {
+        <button (click)="onSearchInput('')"
+          class="flex text-gray-400 hover:text-gray-600 cursor-pointer transition-colors border-0 outline-none bg-transparent">
+          <i class="ti ti-x filter-x-icon"></i>
+        </button>
+      }
+    </div>
+
+    <div class="filter-dropdown-wrap">
+      <button (click)="toggleStatusDropdown()" (blur)="showStatusDropdown.set(false)"
+        class="inline-flex items-center gap-2 bg-white cursor-pointer transition-colors filter-dropdown-trigger"
+        [style.color]="selectedStatus() ? '#2563eb' : '#64748b'"
+        [style.borderColor]="selectedStatus() ? '#2563eb' : '#e2e8f0'">
+        <i class="ti ti-filter filter-dropdown-icon"></i>
+        {{ getStatusLabel() }}
+        <i class="ti ti-chevron-down filter-dropdown-chevron"></i>
+      </button>
+      @if (showStatusDropdown()) {
+        <div class="filter-dropdown-list">
+          <button (mousedown)="selectStatus('')"
+            class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors filter-dropdown-option"
+            [style.color]="!selectedStatus() ? '#2563eb' : '#1e293b'"
+            [style.fontWeight]="!selectedStatus() ? '600' : '400'">
+            Todos los estados
+          </button>
+          @for (s of statusList; track s.value) {
+            <button (mousedown)="selectStatus(s.value)"
+              class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors filter-dropdown-option"
+              [style.color]="selectedStatus() === s.value ? '#2563eb' : '#1e293b'"
+              [style.fontWeight]="selectedStatus() === s.value ? '600' : '400'">
+              {{ s.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="filter-dropdown-wrap">
+      <button (click)="toggleCategoryDropdown()" (blur)="showCategoryDropdown.set(false)"
+        class="inline-flex items-center gap-2 bg-white cursor-pointer transition-colors filter-dropdown-trigger"
+        [style.color]="selectedCategory() ? '#2563eb' : '#64748b'"
+        [style.borderColor]="selectedCategory() ? '#2563eb' : '#e2e8f0'">
+        <i class="ti ti-tag filter-dropdown-icon"></i>
+        {{ getCategoryLabel() }}
+        <i class="ti ti-chevron-down filter-dropdown-chevron"></i>
+      </button>
+      @if (showCategoryDropdown()) {
+        <div class="filter-dropdown-list">
+          <button (mousedown)="selectCategory('')"
+            class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors filter-dropdown-option"
+            [style.color]="!selectedCategory() ? '#2563eb' : '#1e293b'"
+            [style.fontWeight]="!selectedCategory() ? '600' : '400'">
+            Todas las categorías
+          </button>
+          @for (c of categoryList(); track c.value) {
+            <button (mousedown)="selectCategory(c.value)"
+              class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors filter-dropdown-option"
+              [style.color]="selectedCategory() === c.value ? '#2563eb' : '#1e293b'"
+              [style.fontWeight]="selectedCategory() === c.value ? '600' : '400'">
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <div class="grid gap-2 col-filters-grid">
+
+    <div class="flex items-center gap-2 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterOrderNum() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-number flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterOrderNum()" (input)="filterOrderNum.set($any($event.target).value)"
+        placeholder="N°..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterRemit() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-hash flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterRemit()" (input)="filterRemit.set($any($event.target).value)"
+        placeholder="Remito..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterRemitDate() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-calendar flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterRemitDate()" (input)="filterRemitDate.set($any($event.target).value)"
+        placeholder="Fecha..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterSupplier() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-building-store flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterSupplier()" (input)="filterSupplier.set($any($event.target).value)"
+        placeholder="Proveedor..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterCompany() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-building flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterCompany()" (input)="filterCompany.set($any($event.target).value)"
+        placeholder="Compañía..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterClaim() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-file-description flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterClaim()" (input)="filterClaim.set($any($event.target).value)"
+        placeholder="Siniestro..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-white focus-within:border-blue-500 transition-colors col-filter-box"
+         [style.borderColor]="filterDescription() ? '#2563eb' : '#e2e8f0'">
+      <i class="ti ti-text-size flex-shrink-0 col-filter-icon"></i>
+      <input type="text" [value]="filterDescription()" (input)="filterDescription.set($any($event.target).value)"
+        placeholder="Descripción..."
+        class="flex-1 border-none outline-none focus:ring-0 p-0 min-w-0 col-filter-input">
+    </div>
+
+  </div>
+
+  @if (hasColumnFilters()) {
+    <div class="flex">
+      <button (click)="clearColumnFilters()"
+        class="inline-flex items-center gap-1.5 cursor-pointer transition-colors hover:text-blue-600 border-0 outline-none bg-transparent clear-filters-btn">
+        <i class="ti ti-x clear-filters-icon"></i>
+        Limpiar filtros de columna
+      </button>
+    </div>
+  }
+
+  <div class="bg-white overflow-hidden table-card">
+
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-20">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (filteredParts().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-package-off text-gray-300 mb-3 empty-icon"></i>
+        <p class="empty-title">No se encontraron repuestos</p>
+        @if (hasActiveFilters()) {
+          <p class="empty-hint">Probá con otro término o cambiá los filtros.</p>
+        } @else {
+          <p class="empty-hint">Todavía no hay repuestos registrados.</p>
+        }
+      </div>
+    } @else {
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="thead-row">
+              <th (click)="toggleSort('nro_repuesto')"
+                class="th th--first th--sort"
+                [style.color]="sortBy() === 'nro_repuesto' ? '#2563eb' : '#64748b'">
+                <span class="inline-flex items-center gap-1">
+                  N°
+                  <i class="ti sort-icon"
+                    [class]="sortBy() === 'nro_repuesto' ? (sortOrder() === 'ASC' ? 'ti-arrow-up' : 'ti-arrow-down') : 'ti-arrows-sort'"
+                    [style.opacity]="sortBy() === 'nro_repuesto' ? '1' : '0.35'"></i>
+                </span>
+              </th>
+              <th class="th">N° REMITO</th>
+              <th (click)="toggleSort('fecha_remito')"
+                class="th th--sort"
+                [style.color]="sortBy() === 'fecha_remito' ? '#2563eb' : '#64748b'">
+                <span class="inline-flex items-center gap-1">
+                  FECHA REMITO
+                  <i class="ti sort-icon"
+                    [class]="sortBy() === 'fecha_remito' ? (sortOrder() === 'ASC' ? 'ti-arrow-up' : 'ti-arrow-down') : 'ti-arrows-sort'"
+                    [style.opacity]="sortBy() === 'fecha_remito' ? '1' : '0.35'"></i>
+                </span>
+              </th>
+              <th class="th">PROVEEDOR</th>
+              <th class="th">COMPAÑÍA</th>
+              <th (click)="toggleSort('nro_siniestro')"
+                class="th th--sort"
+                [style.color]="sortBy() === 'nro_siniestro' ? '#2563eb' : '#64748b'">
+                <span class="inline-flex items-center gap-1">
+                  N° SINIESTRO
+                  <i class="ti sort-icon"
+                    [class]="sortBy() === 'nro_siniestro' ? (sortOrder() === 'ASC' ? 'ti-arrow-up' : 'ti-arrow-down') : 'ti-arrows-sort'"
+                    [style.opacity]="sortBy() === 'nro_siniestro' ? '1' : '0.35'"></i>
+                </span>
+              </th>
+              <th class="th">DESCRIPCIÓN</th>
+              <th class="th th--actions">ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (part of filteredParts(); track part.id; let i = $index) {
+              <tr class="transition-colors cursor-pointer tr"
+                  [class.hover:bg-[#fef9c3]]="part.separado"
+                  [class.hover:bg-[#f8fafc]]="!part.separado"
+                  [style.background]="part.separado ? '#fffbeb' : 'white'"
+                  (click)="router.navigate(['/spare-parts', part.id])">
+
+                <td class="td td--first">
+                  @if (part.nro_repuesto != null) {
+                    <span class="td-number">#{{ +part.nro_repuesto + 1 }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td">
+                  @if (part.nro_remito) {
+                    <span class="td-value">{{ part.nro_remito }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td">
+                  @if (part.fecha_remito) {
+                    <span class="td-value">{{ part.fecha_remito | date:'dd/MM/yyyy' }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td--wrap">
+                  @if (part.proveedor) {
+                    <span class="td-value--bold">{{ part.proveedor }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td--wrap">
+                  @if (part.compania) {
+                    <span class="td-value">{{ part.compania }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td">
+                  @if (part.nro_siniestro) {
+                    <span class="td-value">{{ part.nro_siniestro }}</span>
+                  } @else {
+                    <span class="td-empty">—</span>
+                  }
+                </td>
+
+                <td class="td--wrap">
+                  <span class="td-value">{{ part.descripcion }}</span>
+                </td>
+
+                <td class="td--actions">
+                  <div class="flex items-center justify-center gap-1" (click)="$event.stopPropagation()">
+                    @if (part.notas) {
+                      <button (click)="noteToShow.set(part)"
+                        appTooltip="Ver nota"
+                        class="border-0 outline-none bg-transparent cursor-pointer transition-colors action-btn action-btn--note">
+                        <i class="ti ti-notes action-icon"></i>
+                      </button>
+                    }
+                    <button (click)="toggleSeparado(part)"
+                      [appTooltip]="part.separado ? 'Desmarcar separado' : 'Marcar como separado'"
+                      [disabled]="togglingId() === part.id"
+                      class="border-0 outline-none bg-transparent cursor-pointer transition-colors action-btn"
+                      [style.color]="part.separado ? '#d97706' : '#94a3b8'"
+                      [style.opacity]="togglingId() === part.id ? '0.4' : '1'">
+                      @if (togglingId() === part.id) {
+                        <i class="ti ti-loader-2 action-icon action-icon--spin"></i>
+                      } @else {
+                        <i class="ti ti-bookmark action-icon"
+                           [style.fill]="part.separado ? '#d97706' : 'none'"></i>
+                      }
+                    </button>
+                    <button (click)="router.navigate(['/spare-parts', part.id, 'editar'])"
+                      appTooltip="Editar repuesto"
+                      class="border-0 outline-none bg-transparent cursor-pointer transition-colors action-btn action-btn--edit">
+                      <i class="ti ti-pencil action-icon"></i>
+                    </button>
+                    <button (click)="confirmDelete(part)"
+                      appTooltip="Eliminar repuesto"
+                      class="border-0 outline-none bg-transparent cursor-pointer transition-colors action-btn action-btn--delete">
+                      <i class="ti ti-trash action-icon"></i>
+                    </button>
+                  </div>
+                </td>
+
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between flex-wrap gap-3 pagination">
+
+        <div class="flex items-center gap-2">
+          <span class="pagination-label">Filas por página:</span>
+          <div class="limit-wrap">
+            <button (click)="toggleLimitDropdown()" (blur)="showLimitDropdown.set(false)"
+              class="inline-flex items-center gap-1 cursor-pointer limit-trigger">
+              {{ _limit() }}
+              <i class="ti ti-chevron-down limit-chevron"></i>
+            </button>
+            @if (showLimitDropdown()) {
+              <div class="limit-list">
+                @for (opt of limitOptions; track opt) {
+                  <button (mousedown)="changeLimit(opt)"
+                    class="w-full text-left cursor-pointer hover:bg-gray-50 transition-colors limit-option"
+                    [style.color]="_limit() === opt ? '#2563eb' : '#1e293b'"
+                    [style.fontWeight]="_limit() === opt ? '600' : '400'">
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <span class="pagination-count">
+          Mostrando <strong>{{ fromItem() }}–{{ toItem() }}</strong> de {{ total() }} repuestos
+        </span>
+
+        <div class="flex items-center gap-1">
+          <button (click)="prevPage()" [disabled]="currentPage() <= 1"
+            class="inline-flex items-center justify-center transition-colors page-nav-btn"
+            [style.opacity]="currentPage() <= 1 ? '0.4' : '1'"
+            [style.cursor]="currentPage() <= 1 ? 'not-allowed' : 'pointer'">
+            <i class="ti ti-chevron-left page-nav-icon"></i>
+          </button>
+
+          @for (p of pageNumbers(); track $index) {
+            @if (p === -1) {
+              <span class="page-dots">…</span>
+            } @else {
+              <button (click)="goToPage(p)"
+                class="inline-flex items-center justify-center cursor-pointer transition-colors page-btn"
+                [style.background]="currentPage() === p ? '#2563eb' : 'transparent'"
+                [style.color]="currentPage() === p ? 'white' : '#374151'"
+                [style.fontWeight]="currentPage() === p ? '600' : '400'">
+                {{ p }}
+              </button>
+            }
+          }
+
+          <button (click)="nextPage()" [disabled]="currentPage() >= totalPages()"
+            class="inline-flex items-center justify-center transition-colors page-nav-btn"
+            [style.opacity]="currentPage() >= totalPages() ? '0.4' : '1'"
+            [style.cursor]="currentPage() >= totalPages() ? 'not-allowed' : 'pointer'">
+            <i class="ti ti-chevron-right page-nav-icon"></i>
+          </button>
+        </div>
+
+      </div>
+
+    }
+  </div>
+
+</div>
+
+@if (noteToShow()) {
+  <app-note-modal
+    [repuesto]="noteToShow()!"
+    (closed)="noteToShow.set(null)" />
+}
+
+@if (repuestoToDelete()) {
+  <app-delete-repuesto-modal
+    [repuesto]="repuestoToDelete()!"
+    [isDeleting]="isDeleting()"
+    [deleteError]="deleteError()"
+    (cancel)="cancelDelete()"
+    (confirm)="executeDelete()" />
+}

@@ -1,0 +1,49 @@
+<div class="dialog-container">
+
+  <div class="icon-wrap flex items-center justify-center mx-auto mb-5">
+    <i class="ti ti-circle-check"></i>
+  </div>
+
+  <h3 class="dialog-title">¿Finalizar Orden?</h3>
+  <p class="dialog-subtitle">La orden se marcará como completada. Esta acción no se puede deshacer.</p>
+
+  <div class="vehicle-card flex items-center gap-3">
+    <div class="vehicle-icon-wrap flex items-center justify-center">
+      <i class="ti ti-car"></i>
+    </div>
+    <div>
+      <p class="vehicle-plate">{{ data.patente }}</p>
+      <p class="vehicle-model">{{ data.marca }} {{ data.modelo }}</p>
+    </div>
+  </div>
+
+  <div class="field-wrap">
+    <label>
+      Km de salida <span class="hint">(opcional)</span>
+    </label>
+    <input
+      type="number" min="0"
+      placeholder="Ej: 45200"
+      [value]="exitMileageInput() ?? ''"
+      (input)="exitMileageInput.set(+$any($event.target).value > 0 ? +$any($event.target).value : null)"
+      class="w-full outline-none focus:border-blue-500 transition-colors">
+  </div>
+
+  <div class="footer">
+    <button (click)="cancel()" [disabled]="isFinalizing()"
+      class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
+      Cancelar
+    </button>
+    <button (click)="execute()" [disabled]="isFinalizing()"
+      class="btn-confirm inline-flex items-center justify-center gap-2 hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer">
+      @if (isFinalizing()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        Finalizando...
+      } @else {
+        <i class="ti ti-circle-check"></i>
+        Finalizar
+      }
+    </button>
+  </div>
+
+</div>

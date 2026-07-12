@@ -1,0 +1,315 @@
+<div class="flex flex-col gap-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="page-title">Presupuestos</h1>
+      <p class="page-subtitle">Gestioná los presupuestos del taller</p>
+    </div>
+    <button (click)="openCreateDialog()"
+      class="btn-new flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+      <i class="ti ti-plus"></i>
+      Nuevo presupuesto
+    </button>
+  </div>
+
+  <div class="flex items-center gap-3">
+
+    <div class="search-wrapper flex-1 flex items-center gap-2 bg-white focus-within:border-blue-500 transition-colors">
+      <i class="ti ti-search search-icon flex-shrink-0"></i>
+      <input type="text" [value]="_search()" (input)="onSearchInput($event)" placeholder="Buscar por N°, patente o cliente..." #searchInput
+        class="search-input flex-1 border-none outline-none focus:ring-0 p-0">
+      @if (_search()) {
+        <button (click)="clearSearch(searchInput)"
+          class="flex text-gray-400 hover:text-gray-600 cursor-pointer transition-colors border-0 outline-none bg-transparent">
+          <i class="ti ti-x" style="font-size: 16px;"></i>
+        </button>
+      }
+    </div>
+
+    <div class="dropdown-wrap">
+      <button
+        (click)="toggleDateDropdown()"
+        class="filter-btn inline-flex items-center gap-2"
+        [class.active]="hasDateFilter()">
+        <i class="ti ti-calendar"></i>
+        {{ hasDateFilter() ? ((_fechaDesde() || '...') + ' — ' + (_fechaHasta() || '...')) : 'Todas las fechas' }}
+        <i class="ti ti-chevron-down"></i>
+      </button>
+      @if (showDateDropdown()) {
+        <div class="dropdown-panel dropdown-panel--date">
+          <p class="dropdown-section-label">Rango de fechas</p>
+          <div class="flex flex-col gap-3">
+            <div>
+              <label class="date-label">Desde</label>
+              <input type="date" [value]="_fechaDesde()" (change)="_fechaDesde.set($any($event.target).value)"
+                class="date-input">
+            </div>
+            <div>
+              <label class="date-label">Hasta</label>
+              <input type="date" [value]="_fechaHasta()" (change)="_fechaHasta.set($any($event.target).value)"
+                class="date-input">
+            </div>
+          </div>
+          <div class="dropdown-actions flex gap-2">
+            <button (click)="clearDateRange()" class="btn-clear-range">Limpiar</button>
+            <button (click)="applyDateRange()" class="btn-apply-range">Aplicar</button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="dropdown-wrap">
+      <button
+        (click)="toggleStatusDropdown()"
+        class="filter-btn inline-flex items-center gap-2"
+        [class.active]="_filterStatus()">
+        <i class="ti ti-filter"></i>
+        {{ _filterStatus() ? ($any(statusLabels)[_filterStatus()] ?? _filterStatus()) : 'Todos los estados' }}
+        <i class="ti ti-chevron-down"></i>
+      </button>
+      @if (showStatusDropdown()) {
+        <div class="dropdown-panel dropdown-panel--status">
+          <button
+            (mousedown)="selectStatus('')"
+            class="dropdown-option w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.selected]="!_filterStatus()">
+            Todos los estados
+          </button>
+          @for (opt of statusOptions; track opt.value) {
+            <button
+              (mousedown)="selectStatus(opt.value)"
+              class="dropdown-option w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+              [class.selected]="_filterStatus() === opt.value">
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <div class="table-card bg-white overflow-hidden">
+
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-20">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (quotes().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-file-invoice empty-icon text-gray-300 mb-3"></i>
+        <p class="empty-title">No se encontraron presupuestos</p>
+        <p class="empty-hint">Intentá con otro término o creá un nuevo presupuesto.</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="quotes()" class="w-full quotes-table">
+
+        <!-- N° PRESUPUESTO -->
+        <ng-container matColumnDef="quoteNumber">
+          <th mat-header-cell *matHeaderCellDef class="th-sortable" (click)="toggleSort('quoteNumber')">
+            <span class="sort-header inline-flex items-center gap-1" [class.sort-active]="isSortActive('quoteNumber')">
+              N° PRESUPUESTO
+              <i class="ti sort-icon" [class]="sortIconForCol('quoteNumber')"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let q">
+            <span class="quote-number">#{{ q.numero_presupuesto }}</span>
+          </td>
+        </ng-container>
+
+        <!-- VEHÍCULO -->
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef>VEHÍCULO</th>
+          <td mat-cell *matCellDef="let q">
+            <span class="vehicle-plate">{{ q.vehiculo.patente }}</span>
+            <span class="vehicle-model">{{ q.vehiculo.marca | lowercase }} {{ q.vehiculo.modelo | lowercase }}</span>
+          </td>
+        </ng-container>
+
+        <!-- CLIENTE -->
+        <ng-container matColumnDef="client">
+          <th mat-header-cell *matHeaderCellDef>CLIENTE</th>
+          <td mat-cell *matCellDef="let q">
+            <span class="client-name">{{ (q.vehiculo.cliente?.nombre_completo ?? '—') | lowercase }}</span>
+          </td>
+        </ng-container>
+
+        <!-- ESTADO -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>ESTADO</th>
+          <td mat-cell *matCellDef="let q">
+            @if ($any(statusBadge)[q.estado]; as badge) {
+              <span class="badge"
+                [style.background]="badge.bg"
+                [style.color]="badge.color">
+                {{ $any(statusLabels)[q.estado] || q.estado }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- IMPORTE TOTAL -->
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef class="th-sortable" (click)="toggleSort('total')">
+            <span class="sort-header inline-flex items-center gap-1" [class.sort-active]="isSortActive('total')">
+              IMPORTE TOTAL
+              <i class="ti sort-icon" [class]="sortIconForCol('total')"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let q">
+            <span class="cell-amount">{{ q.importe_total | currencyEs }}</span>
+          </td>
+        </ng-container>
+
+        <!-- FECHA -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef class="th-sortable" (click)="toggleSort('date')">
+            <span class="sort-header inline-flex items-center gap-1" [class.sort-active]="isSortActive('date')">
+              FECHA
+              <i class="ti sort-icon" [class]="sortIconForCol('date')"></i>
+            </span>
+          </th>
+          <td mat-cell *matCellDef="let q">
+            <span class="cell-date">{{ q.fecha_creacion | date:'dd/MM/yyyy' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- ACCIONES -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>ACCIONES</th>
+          <td mat-cell *matCellDef="let q" (click)="$event.stopPropagation()">
+            @if (q.estado === 'aprobado' && !q.orden_trabajo_id && !q.orden_trabajo) {
+              <div class="inline-flex items-center gap-1">
+                @if (q.estado === 'aprobado') {
+                  <button
+                    (click)="generateOT($event, q.id)"
+                    [disabled]="!!isGeneratingOT()"
+                    class="action-btn action-btn--blue inline-flex items-center justify-center cursor-pointer transition-colors border-0 bg-transparent"
+                    appTooltip="Generar OT">
+                    @if (isGeneratingOT() === q.id) {
+                      <mat-spinner diameter="16"></mat-spinner>
+                    } @else {
+                      <i class="ti ti-clipboard-plus"></i>
+                    }
+                  </button>
+                }
+                <button
+                  (click)="changeStatus($event, q.id, QuoteStatus.DRAFT)"
+                  [disabled]="!!isStatusLoading()"
+                  class="action-btn action-btn--gray inline-flex items-center justify-center cursor-pointer transition-colors border-0 bg-transparent"
+                  appTooltip="Volver a borrador">
+                  @if (isStatusLoading() === q.id + QuoteStatus.DRAFT) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                  } @else {
+                    <i class="ti ti-arrow-back-up"></i>
+                  }
+                </button>
+              </div>
+            }
+            @if (q.estado === 'borrador') {
+              <div class="inline-flex items-center gap-1">
+                <!-- Aprobar -->
+                <button
+                  (click)="changeStatus($event, q.id, QuoteStatus.APPROVED)"
+                  [disabled]="!!isStatusLoading()"
+                  class="action-btn action-btn--green inline-flex items-center justify-center cursor-pointer transition-colors border-0 bg-transparent"
+                  appTooltip="Aprobar presupuesto">
+                  @if (isStatusLoading() === q.id + QuoteStatus.APPROVED) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                  } @else {
+                    <i class="ti ti-check"></i>
+                  }
+                </button>
+                <!-- Rechazar -->
+                <button
+                  (click)="changeStatus($event, q.id, QuoteStatus.REJECTED)"
+                  [disabled]="!!isStatusLoading()"
+                  class="action-btn action-btn--red inline-flex items-center justify-center cursor-pointer transition-colors border-0 bg-transparent"
+                  appTooltip="Rechazar presupuesto">
+                  @if (isStatusLoading() === q.id + QuoteStatus.REJECTED) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                  } @else {
+                    <i class="ti ti-x"></i>
+                  }
+                </button>
+                <!-- Editar -->
+                <button
+                  (click)="editQuote($event, q.id)"
+                  class="action-btn action-btn--blue inline-flex items-center justify-center cursor-pointer transition-colors border-0 bg-transparent"
+                  appTooltip="Editar presupuesto">
+                  <i class="ti ti-pencil"></i>
+                </button>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          class="transition-colors cursor-pointer hover:bg-gray-50"
+          [class.row-rejected]="row.estado === 'rechazado'"
+          (click)="router.navigate(['/quotes', row.id])"></tr>
+
+      </table>
+
+      <div class="paginator flex items-center justify-between flex-wrap gap-3">
+
+        <div class="flex items-center gap-2">
+          <span class="paginator-label">Filas por página:</span>
+          <div class="dropdown-wrap">
+            <button
+              (click)="toggleLimitDropdown()"
+              (blur)="showLimitDropdown.set(false)"
+              class="btn-limit inline-flex items-center gap-1">
+              {{ _limit() }}
+              <i class="ti ti-chevron-down"></i>
+            </button>
+            @if (showLimitDropdown()) {
+              <div class="dropdown-panel dropdown-panel--limit">
+                @for (opt of limitOptions; track opt) {
+                  <button
+                    (mousedown)="changeLimit(opt)"
+                    class="dropdown-option w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                    [class.selected]="_limit() === opt">
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <span class="count-info">
+          Mostrando {{ fromItem() }}–{{ toItem() }} de {{ _total() }} presupuestos
+        </span>
+
+        <div class="flex items-center gap-1">
+          <button
+            (click)="changePage(_page() - 1)"
+            [disabled]="_page() <= 1"
+            class="btn-page-nav inline-flex items-center justify-center transition-colors">
+            <i class="ti ti-chevron-left"></i>
+          </button>
+
+          @for (p of pageNumbers(); track p) {
+            <button
+              (click)="changePage(p)"
+              class="btn-page-num inline-flex items-center justify-center transition-colors"
+              [class.active]="_page() === p">
+              {{ p }}
+            </button>
+          }
+
+          <button
+            (click)="changePage(_page() + 1)"
+            [disabled]="_page() >= _totalPages()"
+            class="btn-page-nav inline-flex items-center justify-center transition-colors">
+            <i class="ti ti-chevron-right"></i>
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+</div>

@@ -1,0 +1,38 @@
+<div class="fixed inset-0 z-[9999] flex items-center justify-center modal-overlay">
+  <div class="bg-white w-full modal-box">
+
+    <div class="mx-auto flex items-center justify-center delete-icon-circle">
+      <i class="ti ti-trash delete-icon"></i>
+    </div>
+
+    <h3 class="delete-title">¿Eliminar repuesto?</h3>
+
+    <div class="delete-desc">
+      <p class="delete-desc-text">
+        Estás por eliminar <strong>{{ repuesto().descripcion }}</strong>.
+      </p>
+      <p class="delete-hint">Esta acción no se puede deshacer.</p>
+      @if (deleteError()) {
+        <p class="delete-error">{{ deleteError() }}</p>
+      }
+    </div>
+
+    <div class="flex gap-3">
+      <button (click)="cancel.emit()" [disabled]="isDeleting()"
+        class="hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer btn-cancel">
+        Cancelar
+      </button>
+      <button (click)="confirm.emit()" [disabled]="isDeleting()"
+        class="inline-flex items-center justify-center gap-2 hover:bg-red-700 disabled:opacity-60 transition-colors cursor-pointer border-0 btn-delete">
+        @if (isDeleting()) {
+          <mat-spinner diameter="16"></mat-spinner>
+          Eliminando...
+        } @else {
+          <i class="ti ti-trash btn-icon"></i>
+          Eliminar
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

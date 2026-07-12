@@ -1,0 +1,288 @@
+<div class="flex flex-col gap-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="page-title">Empleados</h1>
+      <p class="page-subtitle">Gestioná los usuarios del sistema</p>
+    </div>
+    <button (click)="openCreateDialog()"
+      class="btn-new flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer border-0 outline-none focus:outline-none">
+      <i class="ti ti-user-plus"></i>
+      Nuevo empleado
+    </button>
+  </div>
+
+  <div class="flex items-center gap-3">
+
+    <div class="search-bar flex-1 flex items-center gap-2 bg-white focus-within:border-blue-500 transition-colors">
+      <i class="ti ti-search search-icon flex-shrink-0"></i>
+      <input type="text" (input)="onSearchInput($event)" placeholder="Buscar por nombre o correo..." #searchInput
+        class="search-input flex-1 border-none outline-none focus:ring-0 p-0">
+      @if (_search()) {
+        <button (click)="clearSearch(searchInput)"
+          class="btn-clear flex text-gray-400 hover:text-gray-600 cursor-pointer transition-colors border-0 outline-none bg-transparent">
+          <i class="ti ti-x"></i>
+        </button>
+      }
+    </div>
+
+    <div class="filter-dropdown">
+      <button
+        (click)="toggleRoleDropdown()"
+        class="filter-trigger inline-flex items-center gap-2 cursor-pointer transition-colors"
+        [style.color]="_filterRole() ? '#2563eb' : '#64748b'"
+        [style.borderColor]="_filterRole() ? '#2563eb' : '#e2e8f0'">
+        <i class="ti ti-shield filter-icon"></i>
+        {{ _filterRole() ? roleLabels[_filterRole()] : 'Todos los roles' }}
+        <i class="ti ti-chevron-down filter-chevron"></i>
+      </button>
+      @if (showRoleDropdown()) {
+        <div class="dropdown-list dropdown-list--wide">
+          <button
+            (mousedown)="selectRole('')"
+            class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.active]="!_filterRole()">
+            Todos los roles
+          </button>
+          @for (opt of roleOptions; track opt.value) {
+            <button
+              (mousedown)="selectRole(opt.value)"
+              class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+              [class.active]="_filterRole() === opt.value">
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="filter-dropdown">
+      <button
+        (click)="toggleStatusDropdown()"
+        class="filter-trigger inline-flex items-center gap-2 cursor-pointer transition-colors"
+        [style.color]="_filterStatus() ? '#2563eb' : '#64748b'"
+        [style.borderColor]="_filterStatus() ? '#2563eb' : '#e2e8f0'">
+        <i class="ti ti-toggle-left filter-icon"></i>
+        {{ _filterStatus() === 'active' ? 'Activo' : _filterStatus() === 'inactive' ? 'Inactivo' : 'Todos los estados' }}
+        <i class="ti ti-chevron-down filter-chevron"></i>
+      </button>
+      @if (showStatusDropdown()) {
+        <div class="dropdown-list">
+          <button
+            (mousedown)="selectStatus('')"
+            class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.active]="!_filterStatus()">
+            Todos los estados
+          </button>
+          <button
+            (mousedown)="selectStatus('active')"
+            class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.active]="_filterStatus() === 'active'">
+            Activo
+          </button>
+          <button
+            (mousedown)="selectStatus('inactive')"
+            class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.active]="_filterStatus() === 'inactive'">
+            Inactivo
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <div class="table-card bg-white overflow-hidden">
+
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-20">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (paginatedEmployees().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <i class="ti ti-users empty-icon text-gray-300 mb-3"></i>
+        <p class="empty-title">No se encontraron empleados</p>
+        <p class="empty-subtitle">Intentá con otro término o agregá un nuevo empleado.</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="paginatedEmployees()" class="w-full">
+
+        <ng-container matColumnDef="nombre_completo">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !pl-8 !border-b" style="width: 25%;">NOMBRE</th>
+          <td mat-cell *matCellDef="let e" class="td-cell !pl-8 !border-b">
+            <span class="cell-name">{{ e.nombre_completo | lowercase }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="correo">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !border-b" style="width: 28%;">CORREO</th>
+          <td mat-cell *matCellDef="let e" class="td-cell !border-b">
+            <span class="cell-secondary">{{ e.correo }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="rol">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !border-b" style="width: 20%;">ROL</th>
+          <td mat-cell *matCellDef="let e" class="td-cell !border-b">
+            @if (roleBadge[e.rol]; as badge) {
+              <span class="badge"
+                [style.background]="badge.bg"
+                [style.color]="badge.color">
+                {{ roleLabels[e.rol] || e.rol }}
+              </span>
+            } @else {
+              <span class="cell-secondary">{{ roleLabels[e.rol] || e.rol }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !border-b" style="width: 15%;">ESTADO</th>
+          <td mat-cell *matCellDef="let e" class="td-cell !border-b">
+            @if (e.activo) {
+              <span class="badge--active">Activo</span>
+            } @else {
+              <span class="badge--inactive">Inactivo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="th-cell !pr-8 !text-right !border-b" style="width: 12%;">ACCIONES</th>
+          <td mat-cell *matCellDef="let e" class="td-cell !pr-8 !border-b" style="white-space: nowrap;">
+            <div class="flex items-center justify-end gap-4">
+              <button (click)="canEditEmployee(e) && openEditDialog(e); $event.stopPropagation()"
+                [disabled]="!canEditEmployee(e)"
+                appTooltip="Editar empleado"
+                class="btn-action btn-action--edit border-0 outline-none bg-transparent transition-colors">
+                <i class="ti ti-pencil"></i>
+              </button>
+              <button (click)="canToggleStatus(e) && confirmToggleStatus(e); $event.stopPropagation()"
+                [disabled]="!canToggleStatus(e)"
+                [appTooltip]="e.activo ? 'Suspender acceso' : 'Reactivar acceso'"
+                class="btn-action border-0 outline-none bg-transparent transition-colors"
+                [style.color]="e.activo ? '#ef4444' : '#16a34a'">
+                <i class="ti" [class]="e.activo ? 'ti-user-off' : 'ti-user-check'"></i>
+              </button>
+              <button (click)="canDeleteEmployee(e) && confirmDelete(e); $event.stopPropagation()"
+                [disabled]="!canDeleteEmployee(e)"
+                appTooltip="Eliminar empleado"
+                class="btn-action btn-action--delete border-0 outline-none bg-transparent transition-colors">
+                <i class="ti ti-trash"></i>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          class="table-row hover:!bg-[#f8fafc] transition-colors"
+          (click)="openDetailDialog(row)"></tr>
+
+      </table>
+
+      <div class="paginator flex items-center justify-between flex-wrap gap-3">
+
+        <div class="flex items-center gap-2">
+          <span class="paginator-label">Filas por página:</span>
+          <div class="limit-dropdown">
+            <button
+              (click)="toggleLimitDropdown()"
+              (blur)="showLimitDropdown.set(false)"
+              class="limit-trigger inline-flex items-center gap-1 cursor-pointer">
+              {{ _limit() }}
+              <i class="ti ti-chevron-down"></i>
+            </button>
+            @if (showLimitDropdown()) {
+              <div class="limit-list">
+                @for (opt of limitOptions; track opt) {
+                  <button
+                    (mousedown)="changeLimit(opt)"
+                    class="dropdown-item w-full text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                    [class.active]="_limit() === opt">
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <span class="paginator-count">
+          Mostrando {{ fromItem() }}–{{ toItem() }} de {{ _total() }} empleados
+        </span>
+
+        <div class="flex items-center gap-1">
+          <button
+            (click)="changePage(_page() - 1)"
+            [disabled]="_page() <= 1"
+            class="page-nav-btn inline-flex items-center justify-center transition-colors">
+            <i class="ti ti-chevron-left"></i>
+          </button>
+
+          @for (p of pageNumbers(); track p) {
+            <button
+              (click)="changePage(p)"
+              class="page-btn inline-flex items-center justify-center transition-colors"
+              [class.active]="_page() === p">
+              {{ p }}
+            </button>
+          }
+
+          <button
+            (click)="changePage(_page() + 1)"
+            [disabled]="_page() >= _totalPages()"
+            class="page-nav-btn inline-flex items-center justify-center transition-colors">
+            <i class="ti ti-chevron-right"></i>
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+</div>
+
+@if (employeeToToggle()) {
+  <div class="modal-overlay fixed inset-0 z-[9999] flex items-center justify-center">
+    <div class="modal bg-white w-full">
+
+      <div class="modal-icon-circle mx-auto flex items-center justify-center"
+           [style.background]="employeeToToggle()!.activo ? '#fff7ed' : '#f0fdf4'">
+        <i class="ti"
+           [class]="employeeToToggle()!.activo ? 'ti-user-off' : 'ti-user-check'"
+           [style.color]="employeeToToggle()!.activo ? '#ea580c' : '#16a34a'"></i>
+      </div>
+
+      <h3 class="modal-title">
+        {{ employeeToToggle()!.activo ? '¿Suspender acceso?' : '¿Reactivar acceso?' }}
+      </h3>
+
+      <p class="modal-body">
+        {{ employeeToToggle()!.activo ? 'El empleado' : 'El empleado' }}
+        <strong>{{ employeeToToggle()!.nombre_completo | lowercase }}</strong>
+        {{ employeeToToggle()!.activo ? 'no podrá iniciar sesión hasta que sea reactivado.' : 'volvera a tener acceso al sistema.' }}
+      </p>
+
+      <div class="modal-footer">
+        <button (click)="cancelToggle()" [disabled]="isToggling()"
+          class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors">
+          Cancelar
+        </button>
+        <button (click)="executeToggleStatus()" [disabled]="isToggling()"
+          class="btn-confirm inline-flex items-center justify-center gap-2 disabled:opacity-60 transition-colors"
+          [style.background]="employeeToToggle()!.activo ? '#ea580c' : '#16a34a'">
+          @if (isToggling()) {
+            <mat-spinner diameter="16"></mat-spinner>
+            Procesando...
+          } @else {
+            <i class="ti" [class]="employeeToToggle()!.activo ? 'ti-user-off' : 'ti-user-check'"></i>
+            {{ employeeToToggle()!.activo ? 'Suspender' : 'Reactivar' }}
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
