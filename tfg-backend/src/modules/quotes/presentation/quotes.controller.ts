@@ -63,6 +63,12 @@ export class QuotesController {
     return this.quotesService.findAll(query);
   }
 
+  @Get('matriz-presupuesto')
+  @Roles(UserRole.DUEÑO, UserRole.ADMINISTRADOR, UserRole.JEFE_TALLER)
+  getMatrizPresupuesto() {
+    return this.quotesService.getMatrizPresupuesto();
+  }
+
   @Get(':id')
   @Roles(UserRole.DUEÑO, UserRole.ADMINISTRADOR, UserRole.JEFE_TALLER)
   findOne(@Param('id', ParseUUIDPipe) id: string) {

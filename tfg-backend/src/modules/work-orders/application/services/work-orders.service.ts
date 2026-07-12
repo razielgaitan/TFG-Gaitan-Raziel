@@ -50,6 +50,7 @@ import { Tarea } from '../../domain/entities/tarea.entity';
 import { EstadoTarea } from '../../domain/enums/estado-tarea.enum';
 import { Presupuesto } from 'src/modules/quotes/domain/entities/presupuesto.entity';
 import { EstadoPresupuesto } from 'src/modules/quotes/domain/enums/estado-presupuesto.enum';
+import { TipoEvento } from 'src/modules/timeline/domain/enums/tipo-evento.enum';
 
 @Injectable()
 export class WorkOrdersService {
@@ -767,7 +768,7 @@ export class WorkOrdersService {
         estado: true,
         fecha_creacion: true,
         fecha_estimada_entrega: true,
-        etapa_actual: { nombre: true, orden: true },
+        etapa_actual: { nombre: true, orden: true, color: true },
         vehiculo: {
           marca: true,
           modelo: true,
@@ -782,7 +783,7 @@ export class WorkOrdersService {
 
     const timeline = await this.timelineService.getByOrdenTrabajo(id);
     const etapas = timeline
-      .filter((e) => e.tipo_evento === 'ETAPA_CAMBIADA')
+      .filter((e) => e.tipo_evento === TipoEvento.ETAPA_CAMBIADA)
       .map((e) => ({
         nombre: e.metadata?.etapa_nueva ?? null,
         fecha: e.created_at,

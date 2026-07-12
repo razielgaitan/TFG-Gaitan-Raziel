@@ -8,6 +8,7 @@ import { Repuesto } from '../spare-parts/domain/entities/repuesto.entity';
 import { Tarea } from '../work-orders/domain/entities/tarea.entity';
 import { TipoTarea } from '../settings/domain/entities/tipo-tarea.entity';
 import { Pieza } from '../settings/domain/entities/pieza.entity';
+import { SeccionVehiculo } from '../settings/domain/entities/seccion-vehiculo.entity';
 import { QuotesService } from './application/services/quotes.service';
 import { QuoteFotosService } from './application/services/quote-fotos.service';
 import { QuoteRepuestosService } from './application/services/quote-repuestos.service';
@@ -27,6 +28,7 @@ import { TimelineModule } from '../timeline/timeline.module';
       Tarea,
       TipoTarea,
       Pieza,
+      SeccionVehiculo,
     ]),
     TimelineModule,
     CommonModule,

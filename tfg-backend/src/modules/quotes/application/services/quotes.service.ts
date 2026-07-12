@@ -23,6 +23,8 @@ import { UserRole } from 'src/modules/iam/domain/enums/user-role.enum';
 import { Repuesto } from 'src/modules/spare-parts/domain/entities/repuesto.entity';
 import { EstadoRepuesto } from 'src/modules/spare-parts/domain/enums/part-status.enum';
 import { OrdenTrabajo } from 'src/modules/work-orders/domain/entities/orden-trabajo.entity';
+import { TipoTarea } from 'src/modules/settings/domain/entities/tipo-tarea.entity';
+import { SeccionVehiculo } from 'src/modules/settings/domain/entities/seccion-vehiculo.entity';
 import { QuoteFotosService } from './quote-fotos.service';
 
 const ALLOWED_TRANSITIONS: Record<EstadoPresupuesto, EstadoPresupuesto[]> = {
@@ -45,6 +47,10 @@ export class QuotesService {
     private readonly userRepository: Repository<Usuario>,
     @InjectRepository(Repuesto)
     private readonly repuestoRepository: Repository<Repuesto>,
+    @InjectRepository(TipoTarea)
+    private readonly tipoTareaRepository: Repository<TipoTarea>,
+    @InjectRepository(SeccionVehiculo)
+    private readonly seccionVehiculoRepository: Repository<SeccionVehiculo>,
     private readonly dataSource: DataSource,
     private readonly timelineService: TimelineService,
     private readonly fotosService: QuoteFotosService,
@@ -462,5 +468,32 @@ export class QuotesService {
     );
 
     return this.findOne(id);
+  }
+
+  async getMatrizPresupuesto() {
+    const [tipos_tarea, secciones] = await Promise.all([
+      this.tipoTareaRepository.find({ order: { orden: 'ASC' } }),
+      this.seccionVehiculoRepository.find({
+        relations: ['piezas'],
+        order: { orden: 'ASC' },
+      }),
+    ]);
+
+    return {
+      tipos_tarea: tipos_tarea.map((t) => ({
+        id: t.id,
+        nombre: t.nombre,
+        abreviatura: t.abreviatura,
+        orden: t.orden,
+      })),
+      secciones: secciones.map((s) => ({
+        id: s.id,
+        nombre: s.nombre,
+        orden: s.orden,
+        piezas: (s.piezas ?? [])
+          .sort((a, b) => a.orden - b.orden)
+          .map((p) => ({ id: p.id, nombre: p.nombre })),
+      })),
+    };
   }
 }

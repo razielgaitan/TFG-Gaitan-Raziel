@@ -8,6 +8,8 @@ import { Etapa } from '../../../modules/work-orders/domain/entities/etapa.entity
 import { TipoTarea } from '../../../modules/settings/domain/entities/tipo-tarea.entity';
 import { UbicacionTaller } from '../../../modules/settings/domain/entities/ubicacion-taller.entity';
 import { PuntoInspeccionConfig } from '../../../modules/settings/domain/entities/punto-inspeccion-config.entity';
+import { SeccionVehiculo } from '../../../modules/settings/domain/entities/seccion-vehiculo.entity';
+import { Pieza } from '../../../modules/settings/domain/entities/pieza.entity';
 
 dotenv.config();
 
@@ -18,7 +20,15 @@ const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  entities: [Usuario, Etapa, TipoTarea, UbicacionTaller, PuntoInspeccionConfig],
+  entities: [
+    Usuario,
+    Etapa,
+    TipoTarea,
+    UbicacionTaller,
+    PuntoInspeccionConfig,
+    SeccionVehiculo,
+    Pieza,
+  ],
   synchronize: false,
 });
 
@@ -327,6 +337,127 @@ async function seed() {
     const punto = puntoRepo.create({ ...data, activo: true });
     await puntoRepo.save(punto);
     console.log(`[CREADO]  Punto ${data.orden} — ${data.descripcion}`);
+  }
+
+  // ── Secciones y piezas ────────────────────────────────────────────────────
+
+  const seccionRepo = AppDataSource.getRepository(SeccionVehiculo);
+  const piezaRepo = AppDataSource.getRepository(Pieza);
+
+  interface SeedSeccion {
+    nombre: string;
+    orden: number;
+    piezas: { nombre: string; orden: number }[];
+  }
+
+  const seedSecciones: SeedSeccion[] = [
+    {
+      nombre: 'PARTE DELANTERA',
+      orden: 1,
+      piezas: [
+        { nombre: 'PARAGOLPE', orden: 1 },
+        { nombre: 'PANEL DE FRENTE', orden: 2 },
+        { nombre: 'REJILLA RADIADOR', orden: 3 },
+        { nombre: 'GUARDABARRO DERECHO', orden: 4 },
+        { nombre: 'GUARDABARRO IZQUIERDO', orden: 5 },
+        { nombre: 'FARO DERECHO', orden: 6 },
+        { nombre: 'FARO IZQUIERDO', orden: 7 },
+        { nombre: 'CAPOT', orden: 8 },
+        { nombre: 'PARANTE PARABRISAS', orden: 9 },
+        { nombre: 'TORPEDO', orden: 10 },
+      ],
+    },
+    {
+      nombre: 'PARTE TRASERA',
+      orden: 2,
+      piezas: [
+        { nombre: 'PARAGOLPE', orden: 1 },
+        { nombre: 'TAPA DE BAUL', orden: 2 },
+        { nombre: 'PISO DE BAUL', orden: 3 },
+        { nombre: 'PASARUEDAS', orden: 4 },
+        { nombre: 'GUARDABARROS DERECHO', orden: 5 },
+        { nombre: 'GUARDABARROS IZQUIERDO', orden: 6 },
+        { nombre: 'FARO DERECHO', orden: 7 },
+        { nombre: 'FARO IZQUIERDO', orden: 8 },
+        { nombre: 'PANEL', orden: 9 },
+        { nombre: 'TECHO', orden: 10 },
+      ],
+    },
+    {
+      nombre: 'LATERAL DERECHO',
+      orden: 3,
+      piezas: [
+        { nombre: 'PUERTA DEL CRIST MOLD', orden: 1 },
+        { nombre: 'PUERTA TRAS DEL CRIST MOLD', orden: 2 },
+        { nombre: 'PUERTA DELANTERA', orden: 3 },
+        { nombre: 'PUERTA TRASERA', orden: 4 },
+        { nombre: 'PARANTE DELANTERO', orden: 5 },
+        { nombre: 'ZOCALO', orden: 6 },
+        { nombre: 'PANEL', orden: 7 },
+      ],
+    },
+    {
+      nombre: 'LATERAL IZQUIERDO',
+      orden: 4,
+      piezas: [
+        { nombre: 'PUERTA DEL CRIST MOLD', orden: 1 },
+        { nombre: 'PUERTA TRAS DEL CRIST MOLD', orden: 2 },
+        { nombre: 'PUERTA DELANTERA', orden: 3 },
+        { nombre: 'PUERTA TRASERA', orden: 4 },
+        { nombre: 'PARANTE DELANTERO', orden: 5 },
+        { nombre: 'ZOCALO', orden: 6 },
+        { nombre: 'PANEL', orden: 7 },
+      ],
+    },
+    {
+      nombre: 'COMPACTO',
+      orden: 5,
+      piezas: [
+        { nombre: 'LARGUERO DERECHO', orden: 1 },
+        { nombre: 'LARGUERO IZQUIERDO', orden: 2 },
+        { nombre: 'LARGUERO TRASERO', orden: 3 },
+        { nombre: 'FALSO CHASIS', orden: 4 },
+      ],
+    },
+    {
+      nombre: 'OTROS',
+      orden: 6,
+      piezas: [
+        { nombre: 'MECANICA', orden: 1 },
+        { nombre: 'ELECTRICIDAD', orden: 2 },
+        { nombre: 'TREN DELANTERO', orden: 3 },
+        { nombre: 'TREN TRASERO', orden: 4 },
+      ],
+    },
+  ];
+
+  console.log('\n── Secciones y piezas ──');
+  for (const data of seedSecciones) {
+    let seccion = await seccionRepo.findOne({ where: { nombre: data.nombre } });
+    if (!seccion) {
+      seccion = seccionRepo.create({ nombre: data.nombre, orden: data.orden });
+      await seccionRepo.save(seccion);
+      console.log(`[CREADO]  Sección ${data.orden} — ${data.nombre}`);
+    } else {
+      console.log(`[OMITIDO] Sección ya existe: ${data.nombre}`);
+    }
+
+    for (const piezaData of data.piezas) {
+      const existePieza = await piezaRepo.findOne({
+        where: { seccion_id: seccion.id, nombre: piezaData.nombre },
+      });
+      if (existePieza) {
+        console.log(`  [OMITIDO] Pieza ya existe: ${piezaData.nombre}`);
+        continue;
+      }
+      const pieza = piezaRepo.create({
+        nombre: piezaData.nombre,
+        orden: piezaData.orden,
+        seccion_id: seccion.id,
+      });
+      await piezaRepo.save(pieza);
+      console.log(`  [CREADO]  Pieza — ${piezaData.nombre}`);
+    }
   }
 
   console.log('\nSeed completado.\n');
