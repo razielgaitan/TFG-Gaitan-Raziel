@@ -64,3 +64,37 @@ npm run start:dev
 ```
 
 El servidor queda disponible en `http://localhost:3000` (o el puerto definido en `PORT`).
+
+---
+
+## Levantar el frontend localmente
+
+### Requisitos previos
+
+- [Node.js](https://nodejs.org/) (v20 o superior)
+- Angular CLI (`npm install -g @angular/cli`)
+- El backend corriendo en `http://localhost:3000`
+
+### 1. Moverse a la carpeta del frontend
+
+```bash
+cd TFG-Gaitan-Raziel/tfg-front
+```
+
+### 2. Instalar dependencias
+
+```bash
+npm install
+```
+
+### 3. Configurar la URL del backend
+
+El archivo `src/environments/environment.development.ts` apunta por defecto a `http://localhost:3000/api/v1`. Si el backend corre en otro puerto, actualizarlo ahí.
+
+### 4. Iniciar la aplicación en modo desarrollo
+
+```bash
+npm start
+```
+
+La aplicación queda disponible en `http://localhost:4200`.

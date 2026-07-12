@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "visualfix-front": {
+    "tfg-front": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/visualfix-front",
+            "outputPath": "dist/tfg-front",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -72,10 +72,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "visualfix-front:build:production"
+              "buildTarget": "tfg-front:build:production"
             },
             "development": {
-              "buildTarget": "visualfix-front:build:development"
+              "buildTarget": "tfg-front:build:development"
             }
           },
           "defaultConfiguration": "development"
