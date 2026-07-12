@@ -25,15 +25,10 @@ cd TFG-Gaitan-Raziel/tfg-backend
 cp .env.example .env
 ```
 
-Completar el archivo `.env` con los valores correspondientes. Las variables obligatorias son:
+El archivo `.env.example` ya tiene los valores por defecto para levantar el proyecto localmente. Solo es necesario completar las credenciales de servicios externos.
 
-| Variable | Descripción |
-|---|---|
-| `DB_USERNAME` / `DB_PASSWORD` / `DB_NAME` | Credenciales de PostgreSQL |
-| `MONGO_URI` | URI de conexión a MongoDB |
-| `REDIS_PASSWORD` | Contraseña de Redis |
-| `JWT_SECRET` | Clave secreta para tokens JWT |
-| `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` / `SEED_OWNER_USERNAME` | Usuario dueño inicial (para el seed) |
+Las credenciales necesarias se encuentran en el archivo `credenciales.txt` dentro del siguiente enlace de Drive -> https://drive.google.com/drive/folders/1Imo5IqLxzm4tGckW2zuQl97KzAfCedtR?usp=drive_link. 
+Copiá los valores indicados en ese archivo en las variables correspondientes del `.env`.
 
 ### 3. Levantar las bases de datos con Docker
 
