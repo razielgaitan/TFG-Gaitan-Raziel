@@ -154,20 +154,20 @@
               <button (click)="canEditEmployee(e) && openEditDialog(e); $event.stopPropagation()"
                 [disabled]="!canEditEmployee(e)"
                 appTooltip="Editar empleado"
-                class="btn-action btn-action--edit border-0 outline-none bg-transparent transition-colors">
+                class="action-btn action-btn--edit">
                 <i class="ti ti-pencil"></i>
               </button>
               <button (click)="canToggleStatus(e) && confirmToggleStatus(e); $event.stopPropagation()"
                 [disabled]="!canToggleStatus(e)"
                 [appTooltip]="e.activo ? 'Suspender acceso' : 'Reactivar acceso'"
-                class="btn-action border-0 outline-none bg-transparent transition-colors"
+                class="action-btn"
                 [style.color]="e.activo ? '#ef4444' : '#16a34a'">
                 <i class="ti" [class]="e.activo ? 'ti-user-off' : 'ti-user-check'"></i>
               </button>
               <button (click)="canDeleteEmployee(e) && confirmDelete(e); $event.stopPropagation()"
                 [disabled]="!canDeleteEmployee(e)"
                 appTooltip="Eliminar empleado"
-                class="btn-action btn-action--delete border-0 outline-none bg-transparent transition-colors">
+                class="action-btn action-btn--delete">
                 <i class="ti ti-trash"></i>
               </button>
             </div>

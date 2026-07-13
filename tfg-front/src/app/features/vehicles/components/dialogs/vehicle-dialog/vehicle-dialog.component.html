@@ -53,7 +53,7 @@
               </button>
             </div>
 
-            <div class="dropdown-list">
+            <div class="client-results">
               @if (isLoadingClients()) {
                 <div class="flex justify-center items-center dropdown-loading">
                   <mat-spinner diameter="24"></mat-spinner>
@@ -103,10 +103,11 @@
                [style.border-color]="showBrandDropdown() ? '#3b82f6' : '#e2e8f0'">
             <i class="ti ti-car field-icon flex-shrink-0"></i>
             <input #brandInput type="text"
-              [placeholder]="selectedBrand() ?? 'Seleccionar...'"
-              (focus)="onBrandFocus(brandInput)"
+              [value]="showBrandDropdown() ? brandSearchTerm() : (selectedBrand() || '')"
+              [placeholder]="showBrandDropdown() ? (selectedBrand() ?? 'Seleccionar...') : 'Seleccionar...'"
+              (focus)="onBrandFocus()"
               (input)="onBrandInput($event)"
-              (blur)="onBrandBlur(brandInput)"
+              (blur)="onBrandBlur()"
               (keydown)="onBrandKeydown($event, brandInput)"
               class="field-input">
             <i class="ti ti-chevron-down field-icon flex-shrink-0 transition-transform"
@@ -115,23 +116,21 @@
                (mousedown)="$event.preventDefault(); toggleBrandDropdown(brandInput)"></i>
           </div>
           @if (showBrandDropdown()) {
-            <div class="dropdown-panel">
-              <div id="vd-brand-opts" class="dropdown-list">
-                @if (filteredBrands().length === 0) {
-                  <div class="dropdown-empty">Sin resultados</div>
-                } @else {
-                  @for (brand of filteredBrands(); track brand; let i = $index; let last = $last) {
-                    <button type="button"
-                      (mousedown)="selectBrand(brand, brandInput)"
-                      class="dropdown-opt w-full text-left transition-colors"
-                      [style.background]="brandHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
-                      [style.color]="brandHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
-                      [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
-                      {{ brand }}
-                    </button>
-                  }
+            <div id="vd-brand-opts" class="dropdown-list">
+              @if (filteredBrands().length === 0) {
+                <div class="dropdown-empty">Sin resultados</div>
+              } @else {
+                @for (brand of filteredBrands(); track brand; let i = $index; let last = $last) {
+                  <button type="button"
+                    (mousedown)="selectBrand(brand)"
+                    class="dropdown-opt w-full text-left transition-colors"
+                    [style.background]="brandHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                    [style.color]="brandHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
+                    [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
+                    {{ brand }}
+                  </button>
                 }
-              </div>
+              }
             </div>
           }
         </div>
@@ -147,10 +146,11 @@
                [style.border-color]="showModelDropdown() ? '#3b82f6' : '#e2e8f0'">
             <i class="ti ti-car-suv field-icon flex-shrink-0"></i>
             <input #modelInput type="text"
-              [placeholder]="selectedModel() ?? 'Seleccionar...'"
-              (focus)="onModelFocus(modelInput)"
+              [value]="showModelDropdown() ? modelSearchTerm() : (selectedModel() || '')"
+              [placeholder]="showModelDropdown() ? (selectedModel() ?? 'Seleccionar...') : 'Seleccionar...'"
+              (focus)="onModelFocus()"
               (input)="onModelInput($event)"
-              (blur)="onModelBlur(modelInput)"
+              (blur)="onModelBlur()"
               (keydown)="onModelKeydown($event, modelInput)"
               class="field-input">
             <i class="ti ti-chevron-down field-icon flex-shrink-0 transition-transform"
@@ -159,23 +159,21 @@
                (mousedown)="$event.preventDefault(); toggleModelDropdown(modelInput)"></i>
           </div>
           @if (showModelDropdown()) {
-            <div class="dropdown-panel">
-              <div id="vd-model-opts" class="dropdown-list">
-                @if (filteredModels().length === 0) {
-                  <div class="dropdown-empty">Sin resultados</div>
-                } @else {
-                  @for (m of filteredModels(); track m; let i = $index; let last = $last) {
-                    <button type="button"
-                      (mousedown)="selectModel(m, modelInput)"
-                      class="dropdown-opt w-full text-left transition-colors"
-                      [style.background]="modelHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
-                      [style.color]="modelHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
-                      [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
-                      {{ m }}
-                    </button>
-                  }
+            <div id="vd-model-opts" class="dropdown-list">
+              @if (filteredModels().length === 0) {
+                <div class="dropdown-empty">Sin resultados</div>
+              } @else {
+                @for (m of filteredModels(); track m; let i = $index; let last = $last) {
+                  <button type="button"
+                    (mousedown)="selectModel(m)"
+                    class="dropdown-opt w-full text-left transition-colors"
+                    [style.background]="modelHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
+                    [style.color]="modelHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
+                    [style.border-bottom]="last ? 'none' : '1px solid #f1f5f9'">
+                    {{ m }}
+                  </button>
                 }
-              </div>
+              }
             </div>
           }
         </div>

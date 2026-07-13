@@ -60,7 +60,6 @@ export class QuoteFotosService {
         Key: key,
         Body: file.buffer,
         ContentType: file.mimetype,
-        ACL: 'public-read',
       }),
     );
 

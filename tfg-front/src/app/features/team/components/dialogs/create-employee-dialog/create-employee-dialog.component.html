@@ -1,4 +1,4 @@
-<div class="dialog-container">
+<div class="dialog-container flex flex-col bg-white">
 
   <div class="dialog-header flex items-start justify-between">
     <div>
@@ -15,7 +15,7 @@
     </button>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dialog-form flex flex-col">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dialog-form">
 
     <div class="field-group flex flex-col">
       <label class="field-label">
@@ -132,22 +132,24 @@
     </div>
     }
 
-    <div class="dialog-footer flex gap-3">
-      <button type="button" (click)="close()" [disabled]="isSubmitting()"
-        class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
-        Cancelar
-      </button>
-      <button type="submit" [disabled]="form.invalid || isSubmitting()"
-        class="btn-submit inline-flex items-center justify-center gap-2 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer">
-        @if (isSubmitting()) {
-          <mat-spinner diameter="16"></mat-spinner>
-          Guardando...
-        } @else {
-          <i class="ti ti-check"></i>
-          {{ isEditMode() ? 'Guardar cambios' : 'Crear empleado' }}
-        }
-      </button>
-    </div>
 
   </form>
+
+  <div class="dialog-footer">
+    <button type="button" (click)="close()" [disabled]="isSubmitting()"
+      class="btn-cancel hover:bg-gray-50 disabled:opacity-60 transition-colors cursor-pointer">
+      Cancelar
+    </button>
+    <button type="button" (click)="onSubmit()" [disabled]="form.invalid || isSubmitting()"
+      class="btn-submit inline-flex items-center justify-center gap-2 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer">
+      @if (isSubmitting()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        Guardando...
+      } @else {
+        <i class="ti ti-check"></i>
+        {{ isEditMode() ? 'Guardar cambios' : 'Crear empleado' }}
+      }
+    </button>
+  </div>
+
 </div>

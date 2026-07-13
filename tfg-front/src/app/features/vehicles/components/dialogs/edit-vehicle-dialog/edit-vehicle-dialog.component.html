@@ -103,10 +103,11 @@
                [style.border-color]="showBrandDropdown() ? '#3b82f6' : '#e2e8f0'">
             <i class="ti ti-car field-icon"></i>
             <input #brandInput type="text"
-              [placeholder]="selectedBrand() ?? 'Seleccionar...'"
-              (focus)="onBrandFocus(brandInput)"
+              [value]="showBrandDropdown() ? brandSearchTerm() : (selectedBrand() || '')"
+              [placeholder]="showBrandDropdown() ? (selectedBrand() ?? 'Seleccionar...') : 'Seleccionar...'"
+              (focus)="onBrandFocus()"
               (input)="onBrandInput($event)"
-              (blur)="onBrandBlur(brandInput)"
+              (blur)="onBrandBlur()"
               (keydown)="onBrandKeydown($event, brandInput)"
               class="combobox-input">
             <i class="ti ti-chevron-down combobox-chevron transition-transform"
@@ -121,7 +122,7 @@
                 } @else {
                   @for (brand of filteredBrands(); track brand; let i = $index; let last = $last) {
                     <button type="button"
-                      (mousedown)="selectBrand(brand, brandInput)"
+                      (mousedown)="selectBrand(brand)"
                       class="combo-option-btn"
                       [style.background]="brandHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
                       [style.color]="brandHighlightedIndex() === i ? '#2563eb' : '#1e293b'"
@@ -148,10 +149,11 @@
                [style.border-color]="showModelDropdown() ? '#3b82f6' : '#e2e8f0'">
             <i class="ti ti-car-suv field-icon"></i>
             <input #modelInput type="text"
-              [placeholder]="selectedModel() ?? 'Seleccionar...'"
-              (focus)="onModelFocus(modelInput)"
+              [value]="showModelDropdown() ? modelSearchTerm() : (selectedModel() || '')"
+              [placeholder]="showModelDropdown() ? (selectedModel() ?? 'Seleccionar...') : 'Seleccionar...'"
+              (focus)="onModelFocus()"
               (input)="onModelInput($event)"
-              (blur)="onModelBlur(modelInput)"
+              (blur)="onModelBlur()"
               (keydown)="onModelKeydown($event, modelInput)"
               class="combobox-input">
             <i class="ti ti-chevron-down combobox-chevron transition-transform"
@@ -166,7 +168,7 @@
                 } @else {
                   @for (m of filteredModels(); track m; let i = $index; let last = $last) {
                     <button type="button"
-                      (mousedown)="selectModel(m, modelInput)"
+                      (mousedown)="selectModel(m)"
                       class="combo-option-btn"
                       [style.background]="modelHighlightedIndex() === i ? '#eff6ff' : 'transparent'"
                       [style.color]="modelHighlightedIndex() === i ? '#2563eb' : '#1e293b'"

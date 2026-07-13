@@ -149,8 +149,7 @@ export class EditVehicleDialogComponent implements OnInit {
     });
   }
 
-  onBrandFocus(input: HTMLInputElement) {
-    input.value = '';
+  onBrandFocus() {
     this.brandSearchTerm.set('');
     this.brandHighlightedIndex.set(-1);
     this.showBrandDropdown.set(true);
@@ -165,7 +164,7 @@ export class EditVehicleDialogComponent implements OnInit {
   onBrandKeydown(event: KeyboardEvent, input: HTMLInputElement) {
     const items = this.filteredBrands();
     if (!this.showBrandDropdown()) {
-      if (event.key === 'ArrowDown') { event.preventDefault(); this.onBrandFocus(input); }
+      if (event.key === 'ArrowDown') { event.preventDefault(); this.onBrandFocus(); }
       return;
     }
     switch (event.key) {
@@ -182,41 +181,38 @@ export class EditVehicleDialogComponent implements OnInit {
       case 'Enter':
         event.preventDefault();
         const bi = this.brandHighlightedIndex();
-        if (bi >= 0 && bi < items.length) this.selectBrand(items[bi], input);
+        if (bi >= 0 && bi < items.length) this.selectBrand(items[bi]);
         break;
       case 'Escape':
         event.preventDefault();
         this.showBrandDropdown.set(false);
         this.brandHighlightedIndex.set(-1);
-        input.value = this.selectedBrand() ?? '';
+        this.brandSearchTerm.set('');
         input.blur();
         break;
     }
   }
 
-  onBrandBlur(input: HTMLInputElement) {
+  onBrandBlur() {
     setTimeout(() => {
       this.showBrandDropdown.set(false);
       this.brandHighlightedIndex.set(-1);
       this.brandSearchTerm.set('');
-      input.value = this.selectedBrand() ?? '';
     }, 150);
   }
 
-  selectBrand(brand: string, input: HTMLInputElement) {
+  selectBrand(brand: string) {
     this.selectedBrand.set(brand);
     this.form.patchValue({ brand });
     this.showBrandDropdown.set(false);
     this.brandHighlightedIndex.set(-1);
     this.brandSearchTerm.set('');
-    input.value = brand;
   }
 
   toggleBrandDropdown(input: HTMLInputElement) {
     if (this.showBrandDropdown()) {
       input.blur();
     } else {
-      input.value = '';
       this.brandSearchTerm.set('');
       this.brandHighlightedIndex.set(-1);
       this.showBrandDropdown.set(true);
@@ -224,8 +220,7 @@ export class EditVehicleDialogComponent implements OnInit {
     }
   }
 
-  onModelFocus(input: HTMLInputElement) {
-    input.value = '';
+  onModelFocus() {
     this.modelSearchTerm.set('');
     this.modelHighlightedIndex.set(-1);
     this.showModelDropdown.set(true);
@@ -240,7 +235,7 @@ export class EditVehicleDialogComponent implements OnInit {
   onModelKeydown(event: KeyboardEvent, input: HTMLInputElement) {
     const items = this.filteredModels();
     if (!this.showModelDropdown()) {
-      if (event.key === 'ArrowDown') { event.preventDefault(); this.onModelFocus(input); }
+      if (event.key === 'ArrowDown') { event.preventDefault(); this.onModelFocus(); }
       return;
     }
     switch (event.key) {
@@ -257,41 +252,38 @@ export class EditVehicleDialogComponent implements OnInit {
       case 'Enter':
         event.preventDefault();
         const mi = this.modelHighlightedIndex();
-        if (mi >= 0 && mi < items.length) this.selectModel(items[mi], input);
+        if (mi >= 0 && mi < items.length) this.selectModel(items[mi]);
         break;
       case 'Escape':
         event.preventDefault();
         this.showModelDropdown.set(false);
         this.modelHighlightedIndex.set(-1);
-        input.value = this.selectedModel() ?? '';
+        this.modelSearchTerm.set('');
         input.blur();
         break;
     }
   }
 
-  onModelBlur(input: HTMLInputElement) {
+  onModelBlur() {
     setTimeout(() => {
       this.showModelDropdown.set(false);
       this.modelHighlightedIndex.set(-1);
       this.modelSearchTerm.set('');
-      input.value = this.selectedModel() ?? '';
     }, 150);
   }
 
-  selectModel(model: string, input: HTMLInputElement) {
+  selectModel(model: string) {
     this.selectedModel.set(model);
     this.form.patchValue({ model });
     this.showModelDropdown.set(false);
     this.modelHighlightedIndex.set(-1);
     this.modelSearchTerm.set('');
-    input.value = model;
   }
 
   toggleModelDropdown(input: HTMLInputElement) {
     if (this.showModelDropdown()) {
       input.blur();
     } else {
-      input.value = '';
       this.modelSearchTerm.set('');
       this.modelHighlightedIndex.set(-1);
       this.showModelDropdown.set(true);

@@ -190,12 +190,12 @@ export class TeamListComponent implements OnInit {
   }
 
   openCreateDialog() {
-    this.dialog.open(CreateEmployeeDialogComponent, DIALOG_CONFIGS.LARGE)
+    this.dialog.open(CreateEmployeeDialogComponent, { ...DIALOG_CONFIGS.LARGE, maxHeight: '90vh' })
       .afterClosed().subscribe(result => { if (result) this.loadTeam(); });
   }
 
   openEditDialog(employee: Employee) {
-    this.dialog.open(CreateEmployeeDialogComponent, { ...DIALOG_CONFIGS.LARGE, data: employee })
+    this.dialog.open(CreateEmployeeDialogComponent, { ...DIALOG_CONFIGS.LARGE, maxHeight: '90vh', data: employee })
       .afterClosed().subscribe(result => { if (result) this.loadTeam(); });
   }
 }

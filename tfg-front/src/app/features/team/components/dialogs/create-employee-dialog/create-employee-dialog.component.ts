@@ -13,6 +13,7 @@ import { UserRole, ROLE_LABELS } from '../../../../../core/constants';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatProgressSpinnerModule],
   templateUrl: './create-employee-dialog.component.html',
+  styleUrls: ['./create-employee-dialog.component.scss'],
 })
 export class CreateEmployeeDialogComponent implements OnInit {
   private fb = inject(FormBuilder);

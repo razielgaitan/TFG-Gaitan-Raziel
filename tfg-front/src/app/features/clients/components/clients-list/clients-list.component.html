@@ -194,11 +194,8 @@
           @for (p of pageNumbers(); track p) {
             <button
               (click)="changePage(p)"
-              class="page-btn-num inline-flex items-center justify-center cursor-pointer transition-colors"
-              [class.bg-blue-600]="_page() === p"
-              [class.text-white]="_page() === p"
-              [class.font-semibold]="_page() === p"
-              [class.text-gray-700]="_page() !== p">
+              class="page-btn inline-flex items-center justify-center transition-colors"
+              [class.active]="_page() === p">
               {{ p }}
             </button>
           }

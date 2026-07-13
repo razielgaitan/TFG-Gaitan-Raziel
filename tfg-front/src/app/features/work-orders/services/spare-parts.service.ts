@@ -54,7 +54,7 @@ export class SparePartsService {
   }
 
   getByWorkOrder(workOrderId: string): Observable<Repuesto[]> {
-    return this.http.get<Repuesto[]>(`${this.apiUrl}/by-work-order/${workOrderId}`);
+    return this.http.get<Repuesto[]>(`${environment.apiUrl}/work-orders/${workOrderId}/repuestos`);
   }
 
   exportExcel(filters?: Pick<GetRepuestosDto, 'search' | 'estado' | 'categoria_id' | 'sortBy' | 'sortOrder'>): Observable<HttpResponse<Blob>> {
