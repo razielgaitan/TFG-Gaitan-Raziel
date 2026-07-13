@@ -95,3 +95,7 @@ npm start
 ```
 
 La aplicación queda disponible en `http://localhost:4200`.
+
+### Video demostrativo
+
+https://drive.google.com/file/d/1br_hfMMOofYxGsjqoHFESzKVcFElube3/view?usp=sharing
