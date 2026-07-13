@@ -19,6 +19,13 @@ export class TwilioService {
   }
 
   async sendTextMessage(to: string, text: string): Promise<void> {
+    if (this.configService.get('NODE_ENV') === 'development') {
+      this.logger.log(
+        `[DEV] WhatsApp simulado para ${to}:\n──────────────────────\n${text}\n──────────────────────`,
+      );
+      return;
+    }
+
     try {
       await this.client.messages.create({
         from: this.from,

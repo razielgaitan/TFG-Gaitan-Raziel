@@ -56,7 +56,6 @@ export class ImageProcessor extends WorkerHost {
           Key: key,
           Body: fileBuffer,
           ContentType: mimeType,
-          ACL: 'public-read',
         }),
       );
 

@@ -30,6 +30,8 @@ El archivo `.env.example` ya tiene los valores por defecto para levantar el proy
 Las credenciales necesarias se encuentran en el archivo `credenciales.txt` dentro del siguiente enlace de Drive -> https://drive.google.com/drive/folders/1Imo5IqLxzm4tGckW2zuQl97KzAfCedtR?usp=drive_link. 
 Copiá los valores indicados en ese archivo en las variables correspondientes del `.env`.
 
+> **Nota sobre notificaciones WhatsApp:** Las variables `TWILIO_*` son opcionales para correr el proyecto localmente. Cuando `NODE_ENV=development`, los mensajes de WhatsApp **no se envían realmente** — en su lugar se imprimen en los logs del servidor con el texto completo que le llegaría al cliente. Esto permite verificar el comportamiento sin necesidad de configurar Twilio ni unir ningún número al sandbox.
+
 ### 3. Levantar las bases de datos con Docker
 
 ```bash

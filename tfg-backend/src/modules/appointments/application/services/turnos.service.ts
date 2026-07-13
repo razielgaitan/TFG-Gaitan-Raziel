@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -16,15 +17,19 @@ import type { ActiveUserData } from 'src/modules/iam/interfaces/active-user-data
 import { TimelineService } from '../../../timeline/application/services/timeline.service';
 import { TallerConfig } from '../../../iam/domain/entities/taller-config.entity';
 import { BusinessHoursUtil } from 'src/common/utils/business-hours.util';
+import { NotificationsService } from '../../../notifications/application/services/notifications.service';
 
 @Injectable()
 export class TurnosService {
+  private readonly logger = new Logger(TurnosService.name);
+
   constructor(
     @InjectRepository(Turno)
     private readonly turnoRepository: Repository<Turno>,
     @InjectRepository(TallerConfig)
     private readonly tallerConfigRepository: Repository<TallerConfig>,
     private readonly timelineService: TimelineService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   private async validateHora(fecha: string, hora: string): Promise<void> {
@@ -92,7 +97,52 @@ export class TurnosService {
       },
     );
 
+    void this.notificarTurnoAgendado(saved.id);
+
     return saved;
+  }
+
+  private async notificarTurnoAgendado(turnoId: string): Promise<void> {
+    try {
+      const turno = await this.turnoRepository.findOne({
+        where: { id: turnoId },
+        relations: ['vehiculo', 'vehiculo.cliente'],
+      });
+      const cliente = turno?.vehiculo?.cliente;
+      if (!cliente?.telefono) return;
+
+      const [taller = null] = await this.tallerConfigRepository.find({
+        select: ['nombre_empresa', 'direccion', 'config'],
+        take: 1,
+      });
+      const nombreTaller = taller?.nombre_empresa ?? 'el taller';
+      const direccion = taller?.direccion ?? '';
+      const vehiculo = turno?.vehiculo;
+      const descripcionVehiculo = vehiculo
+        ? `${vehiculo.marca} ${vehiculo.modelo} (${vehiculo.patente})`
+        : 'tu vehículo';
+
+      const fecha = new Date(`${String(turno!.fecha)}T00:00:00`);
+      const fechaStr = fecha.toLocaleDateString('es-AR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      });
+      const horaStr = turno!.hora ? ` a las *${turno!.hora} hs*` : '';
+
+      const mensaje =
+        `¡Hola ${cliente.nombre_completo}! 🚗\n` +
+        `Tu turno en *${nombreTaller}* está confirmado para el *${fechaStr}*${horaStr}.\n\n` +
+        (direccion ? `Te esperamos en: ${direccion}\n\n` : '') +
+        `Recordá traer tu vehículo *${descripcionVehiculo}*. ¡Cualquier duda, escribinos!`;
+
+      await this.notificationsService.sendWhatsApp(cliente.telefono, mensaje);
+    } catch (error) {
+      this.logger.error(
+        'Error al enviar notificación de turno agendado:',
+        error,
+      );
+    }
   }
 
   async findAll(query: QueryTurnosDto) {

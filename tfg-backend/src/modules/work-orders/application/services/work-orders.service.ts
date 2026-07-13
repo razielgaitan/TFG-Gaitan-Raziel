@@ -431,11 +431,54 @@ export class WorkOrdersService {
       });
       const tallerName = taller?.nombre_empresa ?? 'el taller';
       const trackingLink = `${this.configService.get('FRONTEND_URL')}/tracking/${ordenId}`;
-      const mensaje = `Hola ${cliente.nombre_completo}! Tu vehículo ingresó a ${tallerName}. Seguí el estado de la reparación acá: ${trackingLink}`;
+      const mensaje =
+        `¡Hola ${cliente.nombre_completo}! 👋\n` +
+        `Nos comunicamos desde *${tallerName}*.\n` +
+        `Seguí el estado de tu reparación acá:\n${trackingLink}\n\n` +
+        `¡Gracias por confiar en nosotros!`;
 
       await this.notificationsService.sendWhatsApp(cliente.telefono, mensaje);
     } catch (error) {
       this.logger.error('Error al enviar notificación de ingreso:', error);
+    }
+  }
+
+  private async notificarCambioEtapa(
+    ordenId: string,
+    stageName: string,
+  ): Promise<void> {
+    try {
+      const order = await this.workOrderRepository.findOne({
+        where: { id: ordenId },
+        relations: ['vehiculo', 'vehiculo.cliente'],
+      });
+      const cliente = order?.vehiculo?.cliente;
+      if (!cliente?.telefono) return;
+
+      const [taller = null] = await this.tallerConfigRepository.find({
+        select: ['nombre_empresa'],
+        take: 1,
+      });
+      const tallerName = taller?.nombre_empresa ?? 'el taller';
+      const vehiculo = order?.vehiculo;
+      const descripcionVehiculo = vehiculo
+        ? `${vehiculo.marca} ${vehiculo.modelo} (${vehiculo.patente})`
+        : 'tu vehículo';
+      const trackingLink = `${this.configService.get('FRONTEND_URL')}/tracking/${ordenId}`;
+
+      const mensaje =
+        `¡Hola ${cliente.nombre_completo}! 👋\n` +
+        `Nos comunicamos desde *${tallerName}*.\n` +
+        `Tu vehículo *${descripcionVehiculo}* ha avanzado a la etapa: *${stageName}*. 👨‍🔧\n\n` +
+        `Seguí el estado de tu reparación acá:\n${trackingLink}\n\n` +
+        `¡Gracias por confiar en nosotros!`;
+
+      await this.notificationsService.sendWhatsApp(cliente.telefono, mensaje);
+    } catch (error) {
+      this.logger.error(
+        'Error al enviar notificación de cambio de etapa:',
+        error,
+      );
     }
   }
 
@@ -480,6 +523,10 @@ export class WorkOrdersService {
         horas_trabajadas: hoursInPreviousStage,
       },
     );
+
+    if (targetStage.notifica_cliente) {
+      void this.notificarCambioEtapa(order.id, targetStage.nombre);
+    }
 
     if (file) {
       await this.imageQueue.add(

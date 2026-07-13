@@ -10,6 +10,7 @@ import { UbicacionTaller } from '../../../modules/settings/domain/entities/ubica
 import { PuntoInspeccionConfig } from '../../../modules/settings/domain/entities/punto-inspeccion-config.entity';
 import { SeccionVehiculo } from '../../../modules/settings/domain/entities/seccion-vehiculo.entity';
 import { Pieza } from '../../../modules/settings/domain/entities/pieza.entity';
+import { TallerConfig } from '../../../modules/iam/domain/entities/taller-config.entity';
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ const AppDataSource = new DataSource({
     PuntoInspeccionConfig,
     SeccionVehiculo,
     Pieza,
+    TallerConfig,
   ],
   synchronize: false,
 });
@@ -458,6 +460,35 @@ async function seed() {
       await piezaRepo.save(pieza);
       console.log(`  [CREADO]  Pieza — ${piezaData.nombre}`);
     }
+  }
+
+  // ── Taller config ─────────────────────────────────────────────────────────
+
+  const tallerConfigRepo = AppDataSource.getRepository(TallerConfig);
+
+  console.log('\n── Taller config ──');
+  const existeConfig = await tallerConfigRepo.findOne({ where: {} });
+
+  if (existeConfig) {
+    console.log('[OMITIDO] Configuración del taller ya existe');
+  } else {
+    const config = tallerConfigRepo.create({
+      nombre_empresa: 'Taller Demo',
+      cuit: '30-12345678-9',
+      direccion: 'Av. Armada Argentina 1234, Córdoba',
+
+      config: {
+        primaryColor: '#1e40af',
+        workingHours: 'Lunes a Viernes de 8:00 a 17:00 hs',
+        workDayStart: 8,
+        workDayEnd: 17,
+        workingDays: [1, 2, 3, 4, 5],
+        openTime: '08:00',
+        closeTime: '17:00',
+      },
+    });
+    await tallerConfigRepo.save(config);
+    console.log('[CREADO]  Taller Demo');
   }
 
   console.log('\nSeed completado.\n');

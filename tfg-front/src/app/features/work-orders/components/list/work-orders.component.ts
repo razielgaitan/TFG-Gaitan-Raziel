@@ -251,14 +251,15 @@ export class WorkOrdersComponent implements OnInit {
     });
   }
 
-  onStageChange(event: { orderId: string, targetStageId: string }) {
+  onStageChange(event: { orderId: string, targetStageId: string, sourceStageId: string | null }) {
     this.isValidatingMove.set(event.orderId);
 
     this.workOrdersService.getTareasOrden(event.orderId).subscribe({
       next: (tasks: TareaOrden[]) => {
         this.isValidatingMove.set(null);
         const incomplete = tasks.filter(t =>
-          ['pendiente', 'en_progreso', 'en_revision', 'rechazada'].includes(t.estado)
+          ['pendiente', 'en_progreso', 'en_revision', 'rechazada'].includes(t.estado) &&
+          t.tipo_tarea?.etapa_id === event.sourceStageId
         );
         if (incomplete.length > 0) {
           this.notify.error(

@@ -24,7 +24,7 @@ export class KanbanBoardComponent implements OnDestroy {
 
   columns = input.required<KanbanColumn[]>();
   validatingOrderId = input<string | null>(null);
-  stageChange = output<{ orderId: string, targetStageId: string }>();
+  stageChange = output<{ orderId: string, targetStageId: string, sourceStageId: string | null }>();
   cardClick = output<KanbanWorkOrder>();
   finalizeClick = output<KanbanWorkOrder>();
 
@@ -94,13 +94,14 @@ export class KanbanBoardComponent implements OnDestroy {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
     } else {
       const movedItem = event.previousContainer.data[event.previousIndex];
+      const sourceStageId = this.columns().find(col => col.workOrders === event.previousContainer.data)?.id ?? null;
       transferArrayItem(
         event.previousContainer.data,
         event.container.data,
         event.previousIndex,
         event.currentIndex,
       );
-      this.stageChange.emit({ orderId: movedItem.id, targetStageId });
+      this.stageChange.emit({ orderId: movedItem.id, targetStageId, sourceStageId });
     }
   }
 

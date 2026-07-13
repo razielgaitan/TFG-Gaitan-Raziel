@@ -2,10 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { TwilioService } from '../application/services/twilio.service';
-import {
-  AppointmentReminderJobData,
-  WhatsappJobData,
-} from '../notifications.types';
+import { AppointmentReminderJobData } from '../notifications.types';
 
 @Processor('whatsapp-queue')
 export class NotificationsProcessor extends WorkerHost {
@@ -16,39 +13,31 @@ export class NotificationsProcessor extends WorkerHost {
   }
 
   async process(
-    job: Job<WhatsappJobData | AppointmentReminderJobData, string, string>,
+    job: Job<
+      { to: string; body: string } | AppointmentReminderJobData,
+      string,
+      string
+    >,
   ): Promise<string> {
     if (job.name === 'send-appointment-reminder') {
       return this.processAppointmentReminder(
         job as Job<AppointmentReminderJobData>,
       );
     }
-    return this.processStageUpdate(job as Job<WhatsappJobData>);
+    return this.processStageUpdate(job as Job<{ to: string; body: string }>);
   }
 
-  private async processStageUpdate(job: Job<WhatsappJobData>): Promise<string> {
-    const {
-      to,
-      clientName,
-      vehicleName,
-      stageName,
-      trackingUrl,
-      workshopName,
-    } = job.data;
+  private async processStageUpdate(
+    job: Job<{ to: string; body: string }>,
+  ): Promise<string> {
+    const { to, body } = job.data;
 
     this.logger.log(
       `⚙️ Procesando Job #${job.id}: Enviando WhatsApp a ${to}...`,
     );
 
-    const text =
-      `¡Hola ${clientName}! 👋\n` +
-      `Nos comunicamos desde *${workshopName}*.\n` +
-      `Tu vehículo *${vehicleName}* ha ingresado a la etapa: *${stageName}*. 👨‍🔧\n\n` +
-      `Seguí el estado de tu reparación acá:\n${trackingUrl}\n\n` +
-      `¡Gracias por confiar en nosotros!`;
-
     try {
-      await this.twilioService.sendTextMessage(to, text);
+      await this.twilioService.sendTextMessage(to, body);
       this.logger.log(`✅ Job #${job.id} COMPLETADO. Mensaje enviado a ${to}`);
       return 'OK';
     } catch (error) {
