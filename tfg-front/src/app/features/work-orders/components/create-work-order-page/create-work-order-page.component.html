@@ -27,7 +27,7 @@
   @if (fromQuote()) {
     <div class="quote-badge">
       <i class="ti ti-file-description quote-badge__icon"></i>
-      <span class="quote-badge__text">Desde presupuesto</span>
+      <span class="quote-badge__text">Desde presupuesto{{ fromQuote()?.numero_presupuesto ? ' ' + fromQuote()?.numero_presupuesto : '' }}</span>
     </div>
   }
 
@@ -48,7 +48,7 @@
             <span class="vehicle-selected__client">{{ (v.cliente?.nombre_completo ?? '') | lowercase }}</span>
           </div>
         </div>
-        <button type="button" (click)="selectedVehicle.set(null)"
+        <button type="button" (click)="clearVehicle()"
           class="border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-70 vehicle-selected__clear">
           <i class="ti ti-x btn-icon"></i>
         </button>
@@ -503,11 +503,14 @@
     </div>
 
 
-    <app-labor-matrix
-      [sections]="vehicleSections()"
-      [taskTypes]="taskTypes()"
-      [initialCells]="_initialMarkedCells()"
-      [readOnly]="!!fromQuote()" />
+    <!-- Se recrea al cambiar el presupuesto: la matriz solo lee initialCells al iniciar. -->
+    @for (quoteKey of [fromQuote()?.presupuesto_id ?? 'none']; track quoteKey) {
+      <app-labor-matrix
+        [sections]="vehicleSections()"
+        [taskTypes]="taskTypes()"
+        [initialCells]="_initialMarkedCells()"
+        [readOnly]="!!fromQuote()" />
+    }
 
     <div class="section-card">
       <button type="button" (click)="toggleParts()" class="section-header">

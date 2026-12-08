@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { ClientOption, CreateVehicleDto, CreateWorkOrderDto, KanbanColumn, WorkOrderTimelineEvent, UpdateWorkOrderDto, UpdateWorkOrderStatusDto, VehicleResponse, WorkOrder, WorkOrderStage, SetWorkOrderJobsDto, InspeccionFinal } from '../models/work-order.model';
+import { ClientOption, CreateVehicleDto, CreateWorkOrderDto, FromQuoteData, KanbanColumn, WorkOrderTimelineEvent, UpdateWorkOrderDto, UpdateWorkOrderStatusDto, VehicleResponse, WorkOrder, WorkOrderStage, SetWorkOrderJobsDto, InspeccionFinal } from '../models/work-order.model';
 import { TareaOrden } from '../../tasks/models/tarea-orden.model';
 import { environment } from '../../../../environments/environment';
 
@@ -42,6 +42,10 @@ export class WorkOrdersService {
 
   createOrder(data: CreateWorkOrderDto): Observable<WorkOrder> {
     return this.http.post<WorkOrder>(this.apiUrl, data);
+  }
+
+  getPendingQuote(vehiculoId: string): Observable<{ presupuesto: FromQuoteData | null }> {
+    return this.http.get<{ presupuesto: FromQuoteData | null }>(`${this.apiUrl}/pending-quote/${vehiculoId}`);
   }
 
   getAllVehicles(): Observable<VehicleResponse[]> {

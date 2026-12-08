@@ -163,15 +163,77 @@ export class CreateWorkOrderPageComponent implements OnInit {
   onVehicleInput(event: Event) {
     this.vehicleSearchTerm.set((event.target as HTMLInputElement).value);
     this.showVehicleDropdown.set(true);
-    if (this.selectedVehicle()) this.selectedVehicle.set(null);
+    if (this.selectedVehicle()) this.clearVehicle();
   }
   onVehicleFocus() { this.showVehicleDropdown.set(true); }
   closeVehicleDropdownDelayed() { setTimeout(() => this.showVehicleDropdown.set(false), 150); }
 
   selectVehicle(v: VehicleResponse) {
+    this.resetAutoQuote();
     this.selectedVehicle.set(v);
     this.showVehicleDropdown.set(false);
     this.vehicleSearchTerm.set('');
+    if (this.fromQuote()?.vehiculo_id !== v.id) this.loadPendingQuote(v.id);
+  }
+
+  clearVehicle() {
+    this.resetAutoQuote();
+    this.selectedVehicle.set(null);
+  }
+
+  private matriz: { secciones: any[]; tipos_tarea: any[] } | null = null;
+  private autoQuote = false;
+
+  private loadPendingQuote(vehicleId: string) {
+    this.workOrdersSvc.getPendingQuote(vehicleId).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: ({ presupuesto }) => {
+        if (!presupuesto || this.selectedVehicle()?.id !== vehicleId) return;
+        this.autoQuote = true;
+        this.fromQuote.set(presupuesto);
+        this.applyQuote(presupuesto);
+      },
+      // Si falla la consulta, el back igualmente aplica el presupuesto pendiente al crear la orden.
+      error: () => {},
+    });
+  }
+
+  private resetAutoQuote() {
+    if (!this.autoQuote) return;
+    const fq = this.fromQuote();
+    this.autoQuote = false;
+    this.fromQuote.set(null);
+    this.parts.set([]);
+    this._initialMarkedCells.set(new Set<string>());
+    if (fq?.es_siniestro) {
+      this.isInsuranceClaim.set(false);
+      this.insuranceCompany.set('');
+      this.claimNumber.set('');
+    }
+  }
+
+  private applyQuote(fq: FromQuoteData) {
+    if (fq.es_siniestro) {
+      this.isInsuranceClaim.set(true);
+      this.insuranceCompany.set(fq.compania_seguro ?? '');
+      this.claimNumber.set(fq.numero_siniestro ?? '');
+    }
+    if (fq.repuesto_items?.length) {
+      this.parts.set(fq.repuesto_items.map(p => ({
+        name: p.descripcion, brand: p.marca ?? '', quantity: p.cantidad, unitPrice: p.precio_unitario, categoria: '',
+      })));
+    }
+    if (fq.tareas?.length && this.matriz) {
+      const validPiezaIds = new Set(this.matriz.secciones.flatMap((s: any) => s.piezas.map((p: any) => p.id)));
+      const validTaskIds  = new Set(this.matriz.tipos_tarea.map((t: any) => t.id));
+      const keys = new Set(
+        fq.tareas
+          .filter(j => validPiezaIds.has(j.pieza_id) && validTaskIds.has(j.tipo_tarea_id))
+          .map(j => `${j.pieza_id}||${j.tipo_tarea_id}`)
+      );
+      this._initialMarkedCells.set(keys);
+    }
   }
 
   openNewVehicleDialog() {
@@ -462,6 +524,7 @@ export class CreateWorkOrderPageComponent implements OnInit {
           this.currentLocationId.set(locations[0].id);
         }
 
+        this.matriz = matriz;
         if (matriz) {
           this.taskTypes.set([...matriz.tipos_tarea].sort((a, b) => a.orden - b.orden));
           this.vehicleSections.set([...matriz.secciones].sort((a, b) => a.orden - b.orden));
@@ -476,26 +539,7 @@ export class CreateWorkOrderPageComponent implements OnInit {
         if (fq) {
           const match = vehicles.find(v => v.id === fq.vehiculo_id);
           if (match) this.selectVehicle(match);
-          if (fq.es_siniestro) {
-            this.isInsuranceClaim.set(true);
-            this.insuranceCompany.set(fq.compania_seguro ?? '');
-            this.claimNumber.set(fq.numero_siniestro ?? '');
-          }
-          if (fq.repuesto_items?.length) {
-            this.parts.set(fq.repuesto_items.map(p => ({
-              name: p.descripcion, brand: p.marca ?? '', quantity: p.cantidad, unitPrice: p.precio_unitario, categoria: '',
-            })));
-          }
-          if (fq.tareas?.length && matriz) {
-            const validPiezaIds = new Set(matriz.secciones.flatMap((s: any) => s.piezas.map((p: any) => p.id)));
-            const validTaskIds  = new Set(matriz.tipos_tarea.map((t: any) => t.id));
-            const keys = new Set(
-              fq.tareas
-                .filter(j => validPiezaIds.has(j.pieza_id) && validTaskIds.has(j.tipo_tarea_id))
-                .map(j => `${j.pieza_id}||${j.tipo_tarea_id}`)
-            );
-            this._initialMarkedCells.set(keys);
-          }
+          this.applyQuote(fq);
         }
 
         this.isLoading.set(false);

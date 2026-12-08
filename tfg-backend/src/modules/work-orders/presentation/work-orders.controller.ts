@@ -62,6 +62,11 @@ export class WorkOrdersController {
     return this.workOrdersService.create(createDto, user);
   }
 
+  @Get('pending-quote/:vehiculoId')
+  getPendingQuote(@Param('vehiculoId', ParseUUIDPipe) vehiculoId: string) {
+    return this.workOrdersService.getPendingQuoteForVehicle(vehiculoId);
+  }
+
   @Get('statuses')
   getStatuses() {
     return Object.values(WorkOrderStatus);

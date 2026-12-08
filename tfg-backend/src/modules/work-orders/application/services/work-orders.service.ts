@@ -108,6 +108,10 @@ export class WorkOrdersService {
     if (!vehicle) throw new NotFoundException('El vehículo no existe.');
 
     await this.validateCreateRequest(createDto, vehicle);
+    if (!createDto.presupuesto_id) {
+      const pendingQuote = await this.findPendingQuote(vehicle.id);
+      if (pendingQuote) createDto.presupuesto_id = pendingQuote.id;
+    }
     const sourceQuote = await this.resolveSourceQuote(createDto);
     await this.validateTareasItems(createDto.tareasItems);
     const defaultStage = await this.stageRepository.findOne({
@@ -185,6 +189,52 @@ export class WorkOrdersService {
         );
       }
     }
+  }
+
+  /** Presupuesto aprobado más reciente del vehículo que aún no generó una orden. */
+  private findPendingQuote(vehiculoId: string): Promise<Presupuesto | null> {
+    return this.presupuestoRepository
+      .createQueryBuilder('p')
+      .where('p.vehiculo_id = :vehiculoId', { vehiculoId })
+      .andWhere('p.estado = :estado', { estado: EstadoPresupuesto.APROBADO })
+      .andWhere(
+        'NOT EXISTS (SELECT 1 FROM ordenes_trabajo o WHERE o.presupuesto_id = p.id)',
+      )
+      .orderBy('p.fecha_creacion', 'DESC')
+      .getOne();
+  }
+
+  async getPendingQuoteForVehicle(vehiculoId: string) {
+    const quote = await this.findPendingQuote(vehiculoId);
+    if (!quote) return { presupuesto: null };
+
+    const [repuestos, tareas] = await Promise.all([
+      this.sparePartRepository.find({ where: { presupuesto_id: quote.id } }),
+      this.workOrderTaskRepository.find({
+        where: { presupuesto_id: quote.id },
+      }),
+    ]);
+
+    return {
+      presupuesto: {
+        presupuesto_id: quote.id,
+        numero_presupuesto: quote.numero_presupuesto,
+        vehiculo_id: quote.vehiculo_id,
+        es_siniestro: quote.es_siniestro,
+        compania_seguro: quote.compania_seguro,
+        numero_siniestro: quote.numero_siniestro,
+        repuesto_items: repuestos.map((r) => ({
+          descripcion: r.descripcion,
+          marca: r.marca,
+          cantidad: r.cantidad,
+          precio_unitario: r.precio_unitario,
+        })),
+        tareas: tareas.map((t) => ({
+          pieza_id: t.pieza_id,
+          tipo_tarea_id: t.tipo_tarea_id,
+        })),
+      },
+    };
   }
 
   private async resolveSourceQuote(
@@ -267,6 +317,22 @@ export class WorkOrdersService {
     await queryRunner.startTransaction();
 
     try {
+      if (sourceQuote) {
+        await queryRunner.manager
+          .createQueryBuilder(Presupuesto, 'p')
+          .setLock('pessimistic_write')
+          .where('p.id = :id', { id: sourceQuote.id })
+          .getOne();
+        const alreadyUsed = await queryRunner.manager.count(OrdenTrabajo, {
+          where: { presupuesto_id: sourceQuote.id },
+        });
+        if (alreadyUsed) {
+          throw new ConflictException(
+            'El presupuesto ya fue utilizado para crear otra orden de trabajo.',
+          );
+        }
+      }
+
       const newOrder = queryRunner.manager.create(OrdenTrabajo, {
         vehiculo: vehicle,
         descripcion: createDto.descripcion,

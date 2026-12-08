@@ -235,6 +235,7 @@ export interface CreateWorkOrderDto {
 
 export interface FromQuoteData {
   presupuesto_id: string;
+  numero_presupuesto?: string;
   vehiculo_id: string;
   es_siniestro?: boolean;
   compania_seguro?: string;
